@@ -1,38 +1,38 @@
-# Spotify 9.2.8 compatibility audit
+# Spotify 9.2.8 compatibility gate
 
-## IPA metadata observed
+## Input identified
 
-| Field | Value |
-|---|---|
-| App version | 9.2.8 |
-| Build | 920802985 |
-| Bundle identifier | `com.john.george1` |
-| MinimumOSVersion | 10.0 |
-| UIDeviceFamily | iPhone and iPad |
-| Embedded provisioning profile | Not present |
+The supplied Gofile page resolves to `Spotify_9.2.8_1798501107.ipa`, 182 MB. The IPA metadata recorded in this project is:
 
-The IPA is a 181,671,977-byte ZIP archive. Metadata inspection succeeded; this is not a successful app build or runtime test.
+- Spotify version: 9.2.8
+- Build: `920802985`
+- Bundle ID: `com.john.george1`
+- Architecture: ARM64
+- Embedded provisioning profile: not present
 
-## Vitrine's published support matrix
+This is a Spotify base IPA, not a RipChroma IPA. The separately requested RipChroma-modified IPA has not been supplied through this link.
 
-The Vitrine repository README states:
+## Vitrine source reviewed
 
-- Supported: Spotify 9.2.10 and 9.1.90.
-- Likely to work: 9.2.0, 9.2.2, 9.2.4 and 9.2.6.
-- 9.2.8 is not listed.
+Repository: https://github.com/kings9vippro/vitrine  
+Reviewed source revision: `18b0f82b35febab571b759fdc3b224884b145772`
 
-Therefore 9.2.8 must be treated as **unverified / unsupported** until every relevant hook is checked against this binary and exercised on-device. The custom bundle ID also needs to be checked in the packaging and injection pipeline.
+The current Vitrine README documents 9.2.10 and 9.1.90 as supported, and 9.2.0, 9.2.2, 9.2.4 and 9.2.6 as likely to work. It does not list 9.2.8 as supported. The custom bundle identifier also needs to be checked against packaging filters, extensions, app groups, URL schemes and signing.
 
-## Required engineering work
+## Pixie gate
 
-- Compare class, selector, ivar and method signatures used by Vitrine with the 9.2.8 binary.
-- Identify and update version-specific hooks only where the binary confirms the replacement.
-- Confirm injection targets include `com.john.george1` without breaking extensions or app-group identifiers.
-- Fix the screenshot's overlay/layout defects at the owning view/controller level; avoid global window-level overlays.
-- Keep interactive hit-testing, safe-area insets, clipping and z-order correct for the Mini Player and tab bar.
-- Add the developer attribution to the in-app About/Settings UI.
-- Build and sign only with the user's own signing assets; never commit them.
+Vitrine integrates Pixie as an optional build component. Pixie calls Spotify's offline services and patches Spotify's executable. Its pipeline selects a known target profile or attempts target discovery. If neither succeeds, the pipeline may continue without a validated target profile, but that must not be interpreted as a validated offline-download build.
 
-## Release gate
+For Spotify 9.2.8, require all of the following before enabling Pixie download patches in a release:
 
-A release is not ready until source checks pass, an unsigned IPA is produced, installation succeeds with the user's signer, and the relevant screens are verified on a real device. No release artifact is currently present.
+1. Target profile discovery succeeds unambiguously, or a reviewed 9.2.8 profile is added.
+2. Executable UUID, build number, patch sites, branch destinations and data layouts are recorded.
+3. Every binary patch validates expected bytes before writing.
+4. Offline entitlement/configuration behavior is tested without bypassing paid account restrictions.
+5. Download completion, cancellation, offline playback, account switching and device quota behavior are tested on-device.
+
+If the gate fails, build the rest of CHROME with Pixie disabled rather than shipping speculative binary patches.
+
+## Result
+
+**Not yet verified for 9.2.8.** No build or device test is claimed by this document.
