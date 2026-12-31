@@ -13,6 +13,12 @@
 | Overlay repair | CHROME changes around Vitrine-owned views | No process-wide UIWindow overlay; respect safe area and hit testing. |
 | Developer label | CHROME | Compact "Phạm Anh Khôi" credit in About/Settings. |
 
+## Chroma-family source comparison
+
+The public open-source fork [ActuallySoli/TaurusSpotify](https://github.com/ActuallySoli/TaurusSpotify) is a useful reference for Chroma-family features. Its README documents an offline-download extension based on Pixie, but says the executable download patch is verified for Spotify 9.1.90. It does not establish support for Spotify 9.2.8. Do not assume two Pixie implementations can be combined safely; select one source of truth and remove duplicate bridges, menus, settings and download managers.
+
+The reviewed Taurus source tree did not reveal a dedicated Apple Sign In / authentication module. No Apple login feature is currently approved for porting based on the available evidence.
+
 ## Chroma / RipChroma input status
 
 The supplied Gofile page identifies a 182 MB file named `Spotify_9.2.8_1798501107.ipa`. It does not identify a RipChroma build. A compiled IPA is not the source code for the tweak inside it, and it cannot safely be treated as a source module to merge into Vitrine.
@@ -25,4 +31,4 @@ Do not implement either interpretation until the intended behavior and the actua
 
 ## Branding
 
-The app's user-facing name and visual brand may be CHROME, with "Developer: Phạm Anh Khôi" in About. Source license files and legally required upstream notices must remain. Removing a source project's required license/attribution is not part of the branding cleanup.
+The app's user-facing name and visual brand may be changed to CHROME, with "Developer: Phạm Anh Khôi" in About. Source license files and legally required upstream notices must remain. Removing a source project's required license/attribution is not part of the branding cleanup.
