@@ -12,9 +12,21 @@ Confirmed in source:
 - `tweak/Sources/App/About/AboutSettings.m` is the existing About screen and is the correct location for a compact developer credit.
 - The pipeline and Pixie documentation explicitly depend on Spotify-version-specific binary target profiles/discovery.
 
+## Chroma-family source comparison
+
+Reviewed the public open-source fork `ActuallySoli/TaurusSpotify` at commit `45eed3a40dc757ba79185371752356d65f415cd8` as a source reference for Chroma-family behavior.
+
+Confirmed from its README and tree:
+- It is an open-source fork of chroma.pw.
+- It has an offline-download extension based on Pixie.
+- Its README says download patching is verified for Spotify 9.1.90; it does not establish 9.2.8 support.
+- Its source tree has no app-authentication implementation files identified by names such as AppleAuth, SignInWithApple or Login. This is not proof that no auth-related behavior exists in generic code, but there is no source evidence to port an Apple login feature.
+
+Do not copy a compiled Chroma IPA's proprietary code. Only reuse source that is actually available under a compatible license, preserve its license notices, and review the exact license before importing files.
+
 ## Input IPA
 
-The Gofile page returns the name `Spotify_9.2.8_1798501107.ipa` and size 182 MB. The earlier metadata inspection for this file records build `920802985`, bundle ID `com.john.george1`, ARM64 and no embedded provisioning profile.
+The supplied Gofile page returns the name `Spotify_9.2.8_1798501107.ipa`, 182 MB. The earlier metadata inspection for this file records build `920802985`, bundle ID `com.john.george1`, ARM64 and no embedded provisioning profile.
 
 The link is not a RipChroma-modified IPA. It is not possible to recover a tweak's complete source from a compiled IPA. A separate RipChroma source repository or exact artifact is required to audit its extra behavior.
 
