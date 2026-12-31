@@ -10,6 +10,18 @@ The supplied screenshot shows a top-right overlay containing:
 
 The user explicitly requests that this overlay never appear when CHROME launches.
 
+## Likely owner identified
+
+The overlay's exact field layout matches Apple's Metal Performance HUD:
+- GPU device and drawable resolution
+- Composited/direct path and display refresh rate
+- FPS, Pre (CPU frame preparation time), GPU frame time and process/GPU memory
+- A rolling performance graph
+
+PlayCover's documentation describes this exact HUD and exposes a per-app **Metal 3 Performance HUD** setting. If this IPA is being launched through PlayCover, close the app, open that app's PlayCover settings, turn **Metal 3 Performance HUD** off, then relaunch. This is an environment/launcher setting, not a Spotify tweak that CHROME should remove.
+
+If the app is running natively on an iPhone, check whether a development/debug launch environment or injected performance tool enabled Metal HUD. Do not patch Spotify's rendering stack to hide an OS-provided developer HUD.
+
 ## Source audit result
 
 The latest reviewed Vitrine source revision is `18b0f82b35febab571b759fdc3b224884b145772`.
@@ -40,4 +52,4 @@ Do not blindly remove every diagnostic library. Keep crash reporting and opt-in 
 
 ## Current status
 
-**Identified visually; source owner not yet identified.** The supplied Gofile page was previously identified as a Spotify 9.2.8 base IPA, not a RipChroma build. The exact archive contents and embedded tweak list have not yet been inspected in this environment. No claim is made that the HUD has already been removed.
+**Identified as the Metal Performance HUD presentation; likely controlled by the launcher/runtime, not Vitrine.** The supplied Gofile page was previously identified as a Spotify 9.2.8 base IPA, not a RipChroma build. The exact archive contents and embedded tweak list have not yet been inspected in this environment. No claim is made that the HUD has already been removed.
