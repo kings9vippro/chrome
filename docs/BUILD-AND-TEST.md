@@ -1,31 +1,31 @@
-# CHROME build and test workflow
+# CHROME build and validation
 
-## Inputs
+## Build input
 
-Place the user's own IPA at `ipa/Spotify_9.2.8_1798501107.ipa` (or pass its path as `IPA=/absolute/path/to/app.ipa`). Do not commit it.
+Use the user's own decrypted Spotify 9.2.8 IPA locally. The supplied Gofile page names the input `Spotify_9.2.8_1798501107.ipa` (182 MB). Do not commit it to this public repository.
 
-The Vitrine source is available at https://github.com/kings9vippro/vitrine and reviewed at commit `984c25ef5273fecb7db65333c3788e5af6a29cf4`.
+## Source
 
-## Compatibility gate
+Vitrine repository: https://github.com/kings9vippro/vitrine  
+Pinned review commit: `18b0f82b35febab571b759fdc3b224884b145772`
 
-The supplied IPA metadata is:
+The Vitrine pipeline uses Theos, cyan and an iPhoneOS 26+ SDK; use a macOS/Xcode build runner. Its workflow supports optional Pixie builds. Consult upstream README and `docs/pixie.md` before changing pipeline flags.
 
-- Version: 9.2.8
-- Build: 920802985
-- Bundle ID: `com.john.george1`
-- Executable architecture: ARM64
-- Embedded provisioning profile: absent
+## Staged build plan
 
-Vitrine's current published support matrix does not list 9.2.8. Do not bypass this gate by changing only a version string. Verify Objective-C classes, selectors, ivars and packaging filters against the actual executable.
+1. Verify IPA metadata, executable UUID, architectures, bundle ID, extensions and embedded frameworks.
+2. Run Vitrine's build without Pixie first to validate injection/packaging against 9.2.8.
+3. Audit version-specific Objective-C classes, selectors, ivars, Logos hooks and feature flags.
+4. Run Pixie's target selector/discovery. Enable Pixie only if the 9.2.8 target is validated.
+5. Add CHROME branding and developer credit without deleting required license notices.
+6. Build an unsigned IPA, record SHA-256, and inspect the final archive structure.
+7. Sign locally with the user's own certificate and provisioning profile.
+8. Install on a test device and verify launch, login, playback, library, navigation, Mini Player, downloads, cancellation and offline playback.
 
-## Build
+## Signing and secrets
 
-Vitrine's build requires macOS, Theos, an iOS SDK and the required toolchain. The current execution environment is Linux and cannot produce a valid iOS tweak/IPA. On a configured macOS runner, use Vitrine's documented pipeline after compatibility work is complete.
+Never commit certificates, private keys, provisioning profiles, Apple ID credentials, Spotify session tokens or secrets. Use GitHub Actions secrets only when the user configures them; prefer local signing.
 
-## Signing
+## Validation status
 
-Build an unsigned IPA or sign locally with the user's own certificate and provisioning profile. Never commit certificates, private keys, provisioning profiles, app binaries or credentials.
-
-## Validation
-
-Run source checks first, then build, install with the user's signer, and test on-device. A source-only check is not evidence of successful installation or runtime compatibility.
+The current environment has inspected source and metadata but has not executed the macOS/Theos build or installed the IPA on a device. Do not label the artifact production-ready until those checks pass.
