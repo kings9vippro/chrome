@@ -1,0 +1,3 @@
+[submodule "upstream/vitrine"]
+	path = upstream/vitrine
+	url = https://github.com/kings9vippro/vitrine.git
