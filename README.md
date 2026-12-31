@@ -43,4 +43,4 @@ The final app's visible product branding can be changed to CHROME and the reques
 
 ## Current status
 
-The source and feature audit has started. No unified IPA has been built or device-tested yet. See [the audit](docs/SOURCE-AUDIT.md), [feature matrix](docs/FEATURE-MERGE-MATRIX.md), [compatibility gate](docs/COMPATIBILITY-9.2.8.md), and [build/test plan](docs/BUILD-AND-TEST.md).
+The source and feature audit has started. No unified IPA has been built or device-tested yet. See [the audit](docs/SOURCE-AUDIT.md), [feature matrix](docs/FEATURE-MERGE-MATRIX.md), [compatibility gate](docs/COMPATIBILITY-9.2.8.md), [performance HUD removal](docs/PERFORMANCE-HUD.md), [AI mode plan](docs/AI-MODE.md), [integration status](docs/INTEGRATION-STATUS.md), and [build/test plan](docs/BUILD-AND-TEST.md).
