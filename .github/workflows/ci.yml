@@ -10,6 +10,8 @@ jobs:
     runs-on: macos-14
     steps:
       - uses: actions/checkout@v4
+      - name: Static repository validation
+        run: python3 scripts/validate-repo.py
       - name: Configure
         run: cmake -S . -B build -DBUILD_TESTING=ON
       - name: Build
