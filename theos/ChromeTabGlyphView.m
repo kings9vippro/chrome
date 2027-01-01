@@ -134,11 +134,23 @@
     }
 }
 
+- (void)traitCollectionDidChange:(UITraitCollection *)previousTraitCollection {
+    [super traitCollectionDidChange:previousTraitCollection];
+    if (!previousTraitCollection ||
+        [self.traitCollection hasDifferentColorAppearanceComparedToTraitCollection:previousTraitCollection]) {
+        [self setSelected:self.selected animated:NO];
+    }
+}
+
 - (void)setSelected:(BOOL)selected animated:(BOOL)animated {
     _selected = selected;
     UIColor *color = selected
-        ? [UIColor colorWithRed:0.70 green:0.88 blue:1.0 alpha:1.0]
-        : [UIColor colorWithWhite:0.91 alpha:0.82];
+        ? [UIColor colorWithDynamicProvider:^UIColor *(UITraitCollection *traits) {
+            return traits.userInterfaceStyle == UIUserInterfaceStyleDark
+                ? [UIColor colorWithRed:0.70 green:0.88 blue:1.0 alpha:1.0]
+                : [UIColor colorWithRed:0.16 green:0.39 blue:0.60 alpha:1.0];
+        }]
+        : UIColor.secondaryLabelColor;
     for (NSUInteger index = 0; index < self.strokes.count; index++) {
         CAShapeLayer *layer = self.strokes[index];
         layer.strokeColor = color.CGColor;
