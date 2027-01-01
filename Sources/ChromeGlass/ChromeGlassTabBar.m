@@ -1,6 +1,9 @@
 #import "ChromeGlassTabBar.h"
+#import "ChromeGlassView.h"
 
 @interface ChromeGlassTabBar ()
+@property (nonatomic, strong) ChromeGlassView *glassView;
+@property (nonatomic, strong) UIView *contentView;
 @property (nonatomic, strong) UIStackView *itemsStack;
 @property (nonatomic, copy, readwrite) NSArray<UIButton *> *itemButtons;
 @property (nonatomic, strong) NSMutableArray<UIButton *> *mutableButtons;
@@ -13,7 +16,7 @@
 @implementation ChromeGlassTabBar
 
 - (instancetype)initWithItems:(NSArray<NSString *> *)items {
-    self = [super initWithCornerRadius:999.0];
+    self = [super initWithFrame:CGRectZero];
     if (!self) return nil;
 
     _items = [items copy] ?: @[];
@@ -25,7 +28,19 @@
             ? [UIColor colorWithWhite:1.0 alpha:0.16]
             : [UIColor colorWithWhite:0.0 alpha:0.08];
     }];
+    self.backgroundColor = UIColor.clearColor;
     self.isAccessibilityElement = NO;
+
+    _glassView = [[ChromeGlassView alloc] initWithCornerRadius:999.0];
+    _glassView.translatesAutoresizingMaskIntoConstraints = NO;
+    [self addSubview:_glassView];
+    [NSLayoutConstraint activateConstraints:@[
+        [_glassView.leadingAnchor constraintEqualToAnchor:self.leadingAnchor],
+        [_glassView.trailingAnchor constraintEqualToAnchor:self.trailingAnchor],
+        [_glassView.topAnchor constraintEqualToAnchor:self.topAnchor],
+        [_glassView.bottomAnchor constraintEqualToAnchor:self.bottomAnchor]
+    ]];
+    _contentView = _glassView.contentView;
 
     _mutableButtons = [NSMutableArray array];
     _itemsStack = [UIStackView new];
@@ -34,12 +49,12 @@
     _itemsStack.alignment = UIStackViewAlignmentFill;
     _itemsStack.distribution = UIStackViewDistributionFillEqually;
     _itemsStack.spacing = _itemSpacing;
-    [self.contentView addSubview:_itemsStack];
+    [_contentView addSubview:_itemsStack];
 
-    _leadingConstraint = [_itemsStack.leadingAnchor constraintEqualToAnchor:self.contentView.leadingAnchor constant:_contentInsets.left];
-    _trailingConstraint = [_itemsStack.trailingAnchor constraintEqualToAnchor:self.contentView.trailingAnchor constant:-_contentInsets.right];
-    _topConstraint = [_itemsStack.topAnchor constraintEqualToAnchor:self.contentView.topAnchor constant:_contentInsets.top];
-    _bottomConstraint = [_itemsStack.bottomAnchor constraintEqualToAnchor:self.contentView.bottomAnchor constant:-_contentInsets.bottom];
+    _leadingConstraint = [_itemsStack.leadingAnchor constraintEqualToAnchor:_contentView.leadingAnchor constant:_contentInsets.left];
+    _trailingConstraint = [_itemsStack.trailingAnchor constraintEqualToAnchor:_contentView.trailingAnchor constant:-_contentInsets.right];
+    _topConstraint = [_itemsStack.topAnchor constraintEqualToAnchor:_contentView.topAnchor constant:_contentInsets.top];
+    _bottomConstraint = [_itemsStack.bottomAnchor constraintEqualToAnchor:_contentView.bottomAnchor constant:-_contentInsets.bottom];
     [NSLayoutConstraint activateConstraints:@[_leadingConstraint, _trailingConstraint, _topConstraint, _bottomConstraint]];
 
     [self rebuildButtons];

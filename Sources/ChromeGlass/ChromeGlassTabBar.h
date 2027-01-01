@@ -1,9 +1,10 @@
-#import "ChromeGlassView.h"
+#import <UIKit/UIKit.h>
 
 NS_ASSUME_NONNULL_BEGIN
 
-/// A lightweight glass tab selector. Emits UIControlEventValueChanged when selection changes.
-@interface ChromeGlassTabBar : ChromeGlassView
+/// A glass-backed tab selector. Emits UIControlEventValueChanged when selection changes.
+/// The control composes ChromeGlassView rather than inheriting from UIView.
+@interface ChromeGlassTabBar : UIControl
 
 @property (nonatomic, copy) NSArray<NSString *> *items;
 @property (nonatomic) NSUInteger selectedIndex;
@@ -13,7 +14,6 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic) CGFloat itemSpacing;
 
 - (instancetype)initWithItems:(NSArray<NSString *> *)items NS_DESIGNATED_INITIALIZER;
-- (instancetype)initWithCornerRadius:(CGFloat)cornerRadius NS_UNAVAILABLE;
 - (instancetype)initWithFrame:(CGRect)frame NS_UNAVAILABLE;
 - (instancetype)initWithCoder:(NSCoder *)coder NS_UNAVAILABLE;
 
