@@ -6,6 +6,29 @@
 
 static const void *ChromePlaylistAddGlassKey = &ChromePlaylistAddGlassKey;
 static const void *ChromePlaylistSearchGlassKey = &ChromePlaylistSearchGlassKey;
+static const void *ChromePlaylistAccessibilityObserverKey = &ChromePlaylistAccessibilityObserverKey;
+
+static void ChromeObserveGlassAccessibility(UIView *host, UIVisualEffectView *glass) {
+    __weak UIView *weakHost = host;
+    __weak UIVisualEffectView *weakGlass = glass;
+    id observer = [NSNotificationCenter.defaultCenter
+        addObserverForName:UIAccessibilityReduceTransparencyStatusDidChangeNotification
+        object:nil
+        queue:NSOperationQueue.mainQueue
+        usingBlock:^(NSNotification *notification) {
+            UIView *strongHost = weakHost;
+            UIVisualEffectView *strongGlass = weakGlass;
+            if (!strongHost || !strongGlass) return;
+            BOOL reduceTransparency = UIAccessibilityIsReduceTransparencyEnabled();
+            strongGlass.effect = reduceTransparency
+                ? nil
+                : [UIBlurEffect effectWithStyle:UIBlurEffectStyleSystemThinMaterial];
+            strongHost.backgroundColor = reduceTransparency
+                ? UIColor.secondarySystemBackgroundColor
+                : UIColor.clearColor;
+        }];
+    objc_setAssociatedObject(host, ChromePlaylistAccessibilityObserverKey, observer, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+}
 
 static UIView *ChromeFindAddBox(UIView *root, NSUInteger depth) {
     if (depth > 6) return nil;
@@ -29,7 +52,8 @@ static void ChromeStylePlaylistAddButton(UIView *row) {
     UIView *box = ChromeFindAddBox(row, 0);
     if (!box || objc_getAssociatedObject(box, ChromePlaylistAddGlassKey)) return;
 
-    box.backgroundColor = UIColor.clearColor;
+    BOOL reduceTransparency = UIAccessibilityIsReduceTransparencyEnabled();
+    box.backgroundColor = reduceTransparency ? UIColor.secondarySystemBackgroundColor : UIColor.clearColor;
     box.layer.cornerRadius = 13.0;
     box.layer.cornerCurve = kCACornerCurveContinuous;
     box.layer.borderWidth = 0.7;
@@ -39,7 +63,7 @@ static void ChromeStylePlaylistAddButton(UIView *row) {
     box.layer.shadowRadius = 8.0;
     box.layer.shadowOffset = CGSizeMake(0, 3);
     UIVisualEffectView *glass = [[UIVisualEffectView alloc] initWithEffect:
-        [UIBlurEffect effectWithStyle:UIBlurEffectStyleSystemThinMaterial]];
+        (reduceTransparency ? nil : [UIBlurEffect effectWithStyle:UIBlurEffectStyleSystemThinMaterial])];
     glass.frame = box.bounds;
     glass.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
     glass.userInteractionEnabled = NO;
@@ -48,16 +72,18 @@ static void ChromeStylePlaylistAddButton(UIView *row) {
     glass.clipsToBounds = YES;
     [box insertSubview:glass atIndex:0];
     objc_setAssociatedObject(box, ChromePlaylistAddGlassKey, glass, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+    ChromeObserveGlassAccessibility(box, glass);
 }
 
 static void ChromeStyleAddSongsSearchBar(UIView *bar) {
     if (!bar.window || objc_getAssociatedObject(bar, ChromePlaylistSearchGlassKey)) return;
-    bar.backgroundColor = UIColor.clearColor;
+    BOOL reduceTransparency = UIAccessibilityIsReduceTransparencyEnabled();
+    bar.backgroundColor = reduceTransparency ? UIColor.secondarySystemBackgroundColor : UIColor.clearColor;
     bar.layer.cornerRadius = CGRectGetHeight(bar.bounds) * 0.5;
     bar.layer.cornerCurve = kCACornerCurveContinuous;
     bar.clipsToBounds = YES;
     UIVisualEffectView *glass = [[UIVisualEffectView alloc] initWithEffect:
-        [UIBlurEffect effectWithStyle:UIBlurEffectStyleSystemThinMaterial]];
+        (reduceTransparency ? nil : [UIBlurEffect effectWithStyle:UIBlurEffectStyleSystemThinMaterial])];
     glass.frame = bar.bounds;
     glass.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
     glass.userInteractionEnabled = NO;
@@ -65,6 +91,7 @@ static void ChromeStyleAddSongsSearchBar(UIView *bar) {
     glass.clipsToBounds = YES;
     [bar insertSubview:glass atIndex:0];
     objc_setAssociatedObject(bar, ChromePlaylistSearchGlassKey, glass, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+    ChromeObserveGlassAccessibility(bar, glass);
 }
 
 %hook UIView
