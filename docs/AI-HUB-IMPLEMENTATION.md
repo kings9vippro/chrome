@@ -1,31 +1,36 @@
 # AI & Listening hub implementation
 
-Updated: 2026-12-31
+Updated: 2027-01-01
 
-## Source change
+## Consolidated source change
 
-A first source-level implementation is available in the Vitrine upstream repository:
+The combined implementation is in the Vitrine upstream repository:
 
-- Branch: `chrome/ai-listening-hub`
-- Commit: `7b21f36d1ef9d98ae8f9ba8acd2eda1ec33ba907`
-- Draft PR: https://github.com/kings9vippro/vitrine/pull/10
-- Changed file: `tweak/Sources/App/ModSettings.x`
+- Branch: `chrome/ai-listening-final`
+- Commit: `1dbcc5a253b5b7a8ae0699452ee6833bb504ec81`
+- Draft PR: https://github.com/kings9vippro/vitrine/pull/13
+
+The earlier draft PRs #10, #11 and #12 were closed as superseded by #13. None of them was merged.
 
 ## What changed
 
-- Adds a single **AI & Listening** entry under More.
-- The hub routes to existing AI DJ, Lyrics & translation, AI provider keys, and Listening statistics settings pages.
-- Removes the duplicate standalone DJ and Lyrics rows from Screens.
-- Reuses existing page factories. It does not create a new AI backend, translator, DJ engine, or listening-statistics engine.
+- Adds one **AI & Listening** entry under More.
+- Routes to existing AI DJ, Lyrics & translation, AI provider keys and Listening statistics pages.
+- Removes duplicate standalone DJ and Lyrics rows from Screens.
+- Restores the Lyrics look summary and removes the duplicate Advanced API keys row.
+- Adds the nine new AI & Listening strings to all 13 supported language tables.
+- Adds a compact Developer row to About, showing “Phạm Anh Khôi”, and localizes its label in all 13 languages.
+- Reuses existing page factories; no second AI backend, translator, DJ engine or listening-statistics engine is introduced.
 
 ## Scope and safety
 
-This change does not modify Spotify authentication, account responses, Premium state, advertising, offline-download implementation, or binary patching. It does not claim to remove the Metal Performance HUD.
+The changes are limited to settings navigation, About presentation and localization. They do not modify Spotify authentication, account responses, Premium state, advertising, offline-download implementation or binary patching. They do not claim to remove the Metal Performance HUD.
 
 ## Validation status
 
-- Source-level anchor and routing checks passed.
-- The diff is 21 additions and 7 deletions in one source file.
-- Not compiled with Theos/Xcode.
-- Not installed or tested on device.
-- Keep the upstream pull request in draft until the supported build and device test matrix is run.
+- Verified the Lyrics summary uses the existing stored Redesigned UI accessor.
+- Verified the duplicate API keys row is removed while the AI providers & keys route remains.
+- Parsed all 13 language tables: 2,943 entries each, no malformed rows and no duplicate English keys.
+- PR #13 is draft and unmerged.
+- No full `make check`, Theos/Xcode build, CI run, Simulator screenshot or device test has been completed.
+- Vitrine’s Checks workflow is currently disabled manually. Keep PR #13 unmerged until CI/build/device validation is available.

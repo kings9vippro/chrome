@@ -45,4 +45,4 @@ Suggested sections:
 
 ## Current status
 
-The source audit confirms the capabilities above exist in Vitrine. The unified landing page and privacy refinements are planned, not yet implemented or built.
+The unified AI & Listening landing page, Lyrics summary/navigation fixes, 13-language strings and About developer attribution are consolidated in Vitrine draft PR #13. It routes to the existing AI DJ, Lyrics & translation, API provider keys and Listening statistics pages; it does not add a separate playlist-assistant entry or a second AI backend. The additional privacy controls, request cancellation, cache management and integration tests described above are not implemented by PR #13. PR #13 remains unmerged, and no Theos/Xcode build, CI or device validation has been completed.

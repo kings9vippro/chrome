@@ -1,10 +1,350 @@
 diff --git a/tweak/Sources/App/About/AboutSettings.m b/tweak/Sources/App/About/AboutSettings.m
+index 54733fa67c..c124f02de7 100644
 --- a/tweak/Sources/App/About/AboutSettings.m
 +++ b/tweak/Sources/App/About/AboutSettings.m
-@@ -96,6 +96,7 @@ UIViewController *SGAboutPage(void) {
+@@ -9,6 +9,8 @@
+ #import "Shared/LyricsSources/LyricsSources.h"
+ #import "Shared/LyricsTranslation/LyricsTranslation.h"
+ 
++static NSString * const kSGDeveloperCredit = @"Phạm Anh Khôi";
++
+ // The commit this build is of, written by scripts/build-stamp.sh when tweak/Makefile runs.
+ #if __has_include("SGBuildStamp.h")
+ #import "SGBuildStamp.h"
+@@ -95,7 +97,8 @@ static void confirmClearKeychain(void) {
+     if (SGWhatsNewChanges().count) [links insertObject:withSymbol(SGActionRow(@"What's New", nil, ^{ SGShowWhatsNew(); }), @"sparkles") atIndex:links.count - 1];
      NSMutableArray<SGModRow *> *build = [NSMutableArray arrayWithObjects:updates, betas,
          SGStatRow(@"Version", ^NSString *{ return SG_BUILD_STAMP[0] ? @(SG_VERSION " (" SG_BUILD_STAMP ")") : @(SG_VERSION); }),
-         SGStatRow(@"Spotify", ^NSString *{ return spotify; }), nil];
-+    [build addObject:SGStatRow(@"Developer", ^NSString *{ return @"Phạm Anh Khôi"; })];
+-        SGStatRow(@"Spotify", ^NSString *{ return spotify; }), nil];
++        SGStatRow(@"Spotify", ^NSString *{ return spotify; }),
++        SGStatRow(@"Developer", ^NSString *{ return kSGDeveloperCredit; }), nil];
      SGModRow *signedUntil = SGSigningExpiryRow();
      if (signedUntil) [build addObject:signedUntil];
+     __block __weak SGModPage *weakPage;
+diff --git a/tweak/Sources/App/ModSettings.x b/tweak/Sources/App/ModSettings.x
+index 65614ee581..775fc51e60 100644
+--- a/tweak/Sources/App/ModSettings.x
++++ b/tweak/Sources/App/ModSettings.x
+@@ -73,6 +73,27 @@ static const NSInteger kLookTile = SGLookTile, kScreensTile = 0x0A78F0, kSoundTi
+ 
+ static NSString *onOrOff(BOOL on) { return on ? @"On" : @"Off"; }
+ 
++// One entry point for AI-assisted music features and private listening insights. Each row routes to
++// the existing feature page; no second provider, translation, DJ or statistics implementation is created.
++static UIViewController *aiListeningPage(void) {
++    SGModRow *dj = pageRow(@"AI DJ", @"dot.radiowaves.left.and.right", SGColorRGB(kScreensTile),
++                           ^UIViewController *{ return SGDJSettingsPage(); });
++    dj.value = ^NSString *{ return onOrOff(SGFlag(SGKeyVitrineDJ, NO)); };
++    SGModRow *lyrics = pageRow(@"Lyrics & translation", @"quote.bubble.fill", SGColorRGB(kScreensTile),
++                               ^UIViewController *{ return SGLyricsSettingsPage(); });
++    // Keep the existing look summary visible without changing the lyrics settings implementation.
++    lyrics.value = ^NSString *{ return SGRedesignedUIStored() ? SGRLyricsLookSummary() : @""; };
++    SGModRow *providers = pageRow(@"AI providers & keys", @"key.fill", SGColorRGB(kGrayTile),
++                                  ^UIViewController *{ return SGAPIKeysPage(); });
++    SGModRow *stats = pageRow(@"Listening statistics", @"chart.bar.fill", SGColorRGB(kGrayTile),
++                              ^UIViewController *{ return SGListeningStatsPage(); });
++    return [[SGModPage alloc] initWithTitle:@"AI & Listening" intro:@"AI-assisted music tools, lyrics and private listening insights."
++                                   sections:@[
++        SGSection(@"AI tools", @[dj, lyrics, providers]),
++        SGSection(@"Your listening", @[stats]),
++    ] footer:@"AI provider requests use the provider and privacy settings you configure. Listening statistics stay on this device."];
++}
++
+ static UIViewController *modSettingsPage(void) {
+     SGCheckForUpdate(NO);
+     NSMutableArray<SGModSection *> *sections = [NSMutableArray array];
+@@ -135,10 +156,7 @@ static UIViewController *modSettingsPage(void) {
+     // The player's background and the lyrics' look are the redesign's; an empty value shows the chevron alone.
+     SGModRow *player = pageRow(@"Player", @"play.fill", SGColorRGB(kScreensTile), ^UIViewController *{ return SGPlayerSettingsPage(); });
+     player.value = ^NSString *{ return redesigned() ? SGRPlayerBackgroundNames()[(NSUInteger)SGRPlayerBackground()] : @""; };
+-    SGModRow *lyrics = pageRow(@"Lyrics", @"quote.bubble.fill", SGColorRGB(kScreensTile), ^UIViewController *{ return SGLyricsSettingsPage(); });
+-    lyrics.value = ^NSString *{ return redesigned() ? SGRLyricsLookSummary() : @""; };
+-    SGModRow *dj = pageRow(@"DJ", @"dot.radiowaves.left.and.right", SGColorRGB(kScreensTile), ^UIViewController *{ return SGDJSettingsPage(); });
+-    dj.value = ^NSString *{ return onOrOff(SGFlag(SGKeyVitrineDJ, NO)); };
++    // AI DJ and lyrics settings live in the unified AI & Listening page below.
+     [sections addObject:SGSection(@"Screens", @[
+         screen(pageRow(@"Home", @"house.fill", SGColorRGB(kScreensTile), ^UIViewController *{ return SGRHomeSettingsPage(); }), redesigned),
+         nativeHome,
+@@ -151,8 +169,6 @@ static UIViewController *modSettingsPage(void) {
+         screen(pageRow(@"Artists", @"music.mic", SGColorRGB(kScreensTile), ^UIViewController *{ return SGRArtistSettingsPage(); }), redesigned),
+         screen(SGFormerly(pageRow(@"Artists", @"music.mic", SGColorRGB(kScreensTile), ^UIViewController *{ return SGArtistSettingsPage(); }), @"Artist"), native),
+         player,
+-        lyrics,
+-        dj,
+         pageRow(@"Podcasts", @"mic.badge.plus", SGColorRGB(kScreensTile), ^UIViewController *{ return SGPodcastsSettingsPage(); }),
+     ])];
+ 
+@@ -198,12 +214,11 @@ static UIViewController *modSettingsPage(void) {
+     [sections addObjectsFromArray:@[
+         SGSection(nil, @[pageRow(@"Premium, ads & privacy", @"hand.raised.fill", SGColorRGB(kPremiumTile), ^UIViewController *{ return SGAdsSettingsPage(); })]),
+         SGSection(@"Advanced", @[
+-            pageRow(@"API keys", @"key.fill", SGColorRGB(kGrayTile), ^UIViewController *{ return SGAPIKeysPage(); }),
+             pageRow(@"Labs", @"testtube.2", SGColorRGB(kGrayTile), ^UIViewController *{ return SGLabsPage(); }),
+             pageRow(@"All flags", @"flag.fill", SGColorRGB(kGrayTile), ^UIViewController *{ return SGAllFlagsPage(); }),
+         ]),
+         SGSection(@"More", @[
+-            pageRow(@"Listening stats", @"chart.bar.fill", SGColorRGB(kGrayTile), ^UIViewController *{ return SGListeningStatsPage(); }),
++            pageRow(@"AI & Listening", @"sparkles", SGColorRGB(kGrayTile), ^UIViewController *{ return aiListeningPage(); }),
+             about,
+         ]),
+     ]];
+diff --git a/tweak/Sources/Core/Languages/de.m b/tweak/Sources/Core/Languages/de.m
+index 80cf140908..29e9779449 100644
+--- a/tweak/Sources/Core/Languages/de.m
++++ b/tweak/Sources/Core/Languages/de.m
+@@ -2934,5 +2934,15 @@
+     "Gentle", "Sanft",
+     "Rich", "Stark",
+     "Detected device", "Erkanntes Gerät",
++    "AI & Listening", "KI & Musik",
++    "AI tools", "KI-Werkzeuge",
++    "Your listening", "Dein Hörverlauf",
++    "AI-assisted music tools, lyrics and private listening insights.", "KI-gestützte Musikwerkzeuge, Songtexte und private Einblicke in dein Hörverhalten.",
++    "AI provider requests use the provider and privacy settings you configure. Listening statistics stay on this device.", "Anfragen an KI-Anbieter verwenden deine Anbieter- und Datenschutzeinstellungen. Hörstatistiken bleiben auf diesem Gerät.",
++    "AI DJ", "KI-DJ",
++    "Lyrics & translation", "Songtexte & Übersetzung",
++    "AI providers & keys", "KI-Anbieter & API-Schlüssel",
++    "Listening statistics", "Hörstatistiken",
++    "Developer", "Entwickler",
+     0,
+ };
+diff --git a/tweak/Sources/Core/Languages/es.m b/tweak/Sources/Core/Languages/es.m
+index 6391101fbc..62f37735d1 100644
+--- a/tweak/Sources/Core/Languages/es.m
++++ b/tweak/Sources/Core/Languages/es.m
+@@ -2934,5 +2934,15 @@
+     "Gentle", "Suave",
+     "Rich", "Intensa",
+     "Detected device", "Dispositivo detectado",
++    "AI & Listening", "IA y escucha",
++    "AI tools", "Herramientas de IA",
++    "Your listening", "Tu actividad de escucha",
++    "AI-assisted music tools, lyrics and private listening insights.", "Herramientas musicales con IA, letras y estadísticas privadas de escucha.",
++    "AI provider requests use the provider and privacy settings you configure. Listening statistics stay on this device.", "Las solicitudes a proveedores de IA usan la configuración de proveedor y privacidad que elijas. Las estadísticas de escucha permanecen en este dispositivo.",
++    "AI DJ", "DJ con IA",
++    "Lyrics & translation", "Letras y traducción",
++    "AI providers & keys", "Proveedores de IA y claves",
++    "Listening statistics", "Estadísticas de escucha",
++    "Developer", "Desarrollador",
+     0,
+ };
+diff --git a/tweak/Sources/Core/Languages/fr.m b/tweak/Sources/Core/Languages/fr.m
+index 1918963436..217902edd1 100644
+--- a/tweak/Sources/Core/Languages/fr.m
++++ b/tweak/Sources/Core/Languages/fr.m
+@@ -2934,5 +2934,15 @@
+     "Gentle", "Légère",
+     "Rich", "Forte",
+     "Detected device", "Appareil détecté",
++    "AI & Listening", "IA et écoute",
++    "AI tools", "Outils d’IA",
++    "Your listening", "Votre écoute",
++    "AI-assisted music tools, lyrics and private listening insights.", "Outils musicaux assistés par l’IA, paroles et statistiques d’écoute privées.",
++    "AI provider requests use the provider and privacy settings you configure. Listening statistics stay on this device.", "Les requêtes aux fournisseurs d’IA utilisent les paramètres de fournisseur et de confidentialité que vous configurez. Les statistiques d’écoute restent sur cet appareil.",
++    "AI DJ", "DJ IA",
++    "Lyrics & translation", "Paroles et traduction",
++    "AI providers & keys", "Fournisseurs d’IA et clés",
++    "Listening statistics", "Statistiques d’écoute",
++    "Developer", "Développeur",
+     0,
+ };
+diff --git a/tweak/Sources/Core/Languages/it.m b/tweak/Sources/Core/Languages/it.m
+index 319b3cd049..c9f8af80d9 100644
+--- a/tweak/Sources/Core/Languages/it.m
++++ b/tweak/Sources/Core/Languages/it.m
+@@ -2934,5 +2934,15 @@
+     "Gentle", "Leggera",
+     "Rich", "Intensa",
+     "Detected device", "Dispositivo rilevato",
++    "AI & Listening", "IA e ascolto",
++    "AI tools", "Strumenti IA",
++    "Your listening", "I tuoi ascolti",
++    "AI-assisted music tools, lyrics and private listening insights.", "Strumenti musicali con IA, testi e statistiche private sui tuoi ascolti.",
++    "AI provider requests use the provider and privacy settings you configure. Listening statistics stay on this device.", "Le richieste ai provider IA usano le impostazioni di provider e privacy che hai configurato. Le statistiche di ascolto restano su questo dispositivo.",
++    "AI DJ", "DJ IA",
++    "Lyrics & translation", "Testi e traduzione",
++    "AI providers & keys", "Provider IA e chiavi",
++    "Listening statistics", "Statistiche di ascolto",
++    "Developer", "Sviluppatore",
+     0,
+ };
+diff --git a/tweak/Sources/Core/Languages/ja.m b/tweak/Sources/Core/Languages/ja.m
+index ae61bcb938..7b141b7e73 100644
+--- a/tweak/Sources/Core/Languages/ja.m
++++ b/tweak/Sources/Core/Languages/ja.m
+@@ -2934,5 +2934,15 @@
+     "Gentle", "弱",
+     "Rich", "強",
+     "Detected device", "検出されたデバイス",
++    "AI & Listening", "AIとリスニング",
++    "AI tools", "AIツール",
++    "Your listening", "あなたのリスニング",
++    "AI-assisted music tools, lyrics and private listening insights.", "AIを活用した音楽ツール、歌詞、プライベートな再生統計。",
++    "AI provider requests use the provider and privacy settings you configure. Listening statistics stay on this device.", "AIプロバイダーへのリクエストには、設定したプロバイダーとプライバシー設定が適用されます。再生統計はこのデバイス内に保存されます。",
++    "AI DJ", "AI DJ",
++    "Lyrics & translation", "歌詞と翻訳",
++    "AI providers & keys", "AIプロバイダーとキー",
++    "Listening statistics", "リスニング統計",
++    "Developer", "開発者",
+     0,
+ };
+diff --git a/tweak/Sources/Core/Languages/ko.m b/tweak/Sources/Core/Languages/ko.m
+index dc6ba4e82f..6da932338d 100644
+--- a/tweak/Sources/Core/Languages/ko.m
++++ b/tweak/Sources/Core/Languages/ko.m
+@@ -2934,5 +2934,15 @@
+     "Gentle", "약하게",
+     "Rich", "풍성하게",
+     "Detected device", "감지된 기기",
++    "AI & Listening", "AI 및 감상",
++    "AI tools", "AI 도구",
++    "Your listening", "나의 감상",
++    "AI-assisted music tools, lyrics and private listening insights.", "AI 음악 도구, 가사 및 비공개 감상 통계.",
++    "AI provider requests use the provider and privacy settings you configure. Listening statistics stay on this device.", "AI 제공업체 요청에는 설정한 제공업체 및 개인정보 보호 설정이 적용됩니다. 감상 통계는 이 기기에만 저장됩니다.",
++    "AI DJ", "AI DJ",
++    "Lyrics & translation", "가사 및 번역",
++    "AI providers & keys", "AI 제공업체 및 키",
++    "Listening statistics", "감상 통계",
++    "Developer", "개발자",
+     0,
+ };
+diff --git a/tweak/Sources/Core/Languages/nl.m b/tweak/Sources/Core/Languages/nl.m
+index ea76db05c2..9f5a7fb0f4 100644
+--- a/tweak/Sources/Core/Languages/nl.m
++++ b/tweak/Sources/Core/Languages/nl.m
+@@ -2934,5 +2934,15 @@
+     "Gentle", "Licht",
+     "Rich", "Veel",
+     "Detected device", "Gedetecteerd apparaat",
++    "AI & Listening", "AI en luisteren",
++    "AI tools", "AI-tools",
++    "Your listening", "Jouw luistergedrag",
++    "AI-assisted music tools, lyrics and private listening insights.", "Muziektools met AI, songteksten en privé-inzichten in je luistergedrag.",
++    "AI provider requests use the provider and privacy settings you configure. Listening statistics stay on this device.", "Verzoeken aan AI-providers gebruiken de provider- en privacyinstellingen die je configureert. Luisterstatistieken blijven op dit apparaat.",
++    "AI DJ", "AI-dj",
++    "Lyrics & translation", "Songteksten en vertaling",
++    "AI providers & keys", "AI-providers en sleutels",
++    "Listening statistics", "Luisterstatistieken",
++    "Developer", "Ontwikkelaar",
+     0,
+ };
+diff --git a/tweak/Sources/Core/Languages/pl.m b/tweak/Sources/Core/Languages/pl.m
+index 30a2c512df..dd3a04750d 100644
+--- a/tweak/Sources/Core/Languages/pl.m
++++ b/tweak/Sources/Core/Languages/pl.m
+@@ -2934,5 +2934,15 @@
+     "Gentle", "Delikatny",
+     "Rich", "Obfity",
+     "Detected device", "Wykryte urządzenie",
++    "AI & Listening", "AI i słuchanie",
++    "AI tools", "Narzędzia AI",
++    "Your listening", "Twoje słuchanie",
++    "AI-assisted music tools, lyrics and private listening insights.", "Narzędzia muzyczne AI, teksty utworów i prywatne statystyki słuchania.",
++    "AI provider requests use the provider and privacy settings you configure. Listening statistics stay on this device.", "Żądania do dostawców AI korzystają z wybranych przez Ciebie ustawień dostawcy i prywatności. Statystyki słuchania pozostają na tym urządzeniu.",
++    "AI DJ", "DJ AI",
++    "Lyrics & translation", "Teksty i tłumaczenie",
++    "AI providers & keys", "Dostawcy AI i klucze",
++    "Listening statistics", "Statystyki słuchania",
++    "Developer", "Deweloper",
+     0,
+ };
+diff --git a/tweak/Sources/Core/Languages/pt_BR.m b/tweak/Sources/Core/Languages/pt_BR.m
+index b4b2a6d440..dc7a57d0e4 100644
+--- a/tweak/Sources/Core/Languages/pt_BR.m
++++ b/tweak/Sources/Core/Languages/pt_BR.m
+@@ -2934,5 +2934,15 @@
+     "Gentle", "Suave",
+     "Rich", "Forte",
+     "Detected device", "Dispositivo detectado",
++    "AI & Listening", "IA e reprodução",
++    "AI tools", "Ferramentas de IA",
++    "Your listening", "Sua experiência de áudio",
++    "AI-assisted music tools, lyrics and private listening insights.", "Ferramentas musicais com IA, letras e informações privadas sobre sua reprodução.",
++    "AI provider requests use the provider and privacy settings you configure. Listening statistics stay on this device.", "As solicitações aos provedores de IA usam as configurações de provedor e privacidade definidas por você. As estatísticas de reprodução ficam neste dispositivo.",
++    "AI DJ", "DJ com IA",
++    "Lyrics & translation", "Letras e tradução",
++    "AI providers & keys", "Provedores de IA e chaves",
++    "Listening statistics", "Estatísticas de reprodução",
++    "Developer", "Desenvolvedor",
+     0,
+ };
+diff --git a/tweak/Sources/Core/Languages/ru.m b/tweak/Sources/Core/Languages/ru.m
+index 5b263d2986..ec8aacacb6 100644
+--- a/tweak/Sources/Core/Languages/ru.m
++++ b/tweak/Sources/Core/Languages/ru.m
+@@ -2935,5 +2935,15 @@
+     "Gentle", "Лёгкий",
+     "Rich", "Сильный",
+     "Detected device", "Обнаруженное устройство",
++    "AI & Listening", "ИИ и прослушивание",
++    "AI tools", "Инструменты ИИ",
++    "Your listening", "Ваша музыка",
++    "AI-assisted music tools, lyrics and private listening insights.", "Музыкальные инструменты с ИИ, тексты песен и личная статистика прослушивания.",
++    "AI provider requests use the provider and privacy settings you configure. Listening statistics stay on this device.", "Запросы к поставщикам ИИ используют выбранные вами настройки поставщика и конфиденциальности. Статистика прослушивания хранится на этом устройстве.",
++    "AI DJ", "ИИ-диджей",
++    "Lyrics & translation", "Тексты и перевод",
++    "AI providers & keys", "Поставщики ИИ и ключи",
++    "Listening statistics", "Статистика прослушивания",
++    "Developer", "Разработчик",
+     0,
+ };
+diff --git a/tweak/Sources/Core/Languages/vi.m b/tweak/Sources/Core/Languages/vi.m
+index 8d2cc367ab..b18eab05a0 100644
+--- a/tweak/Sources/Core/Languages/vi.m
++++ b/tweak/Sources/Core/Languages/vi.m
+@@ -2934,5 +2934,15 @@
+     "Gentle", "Nhẹ",
+     "Rich", "Dày",
+     "Detected device", "Thiết bị được nhận diện",
++    "AI & Listening", "AI & Nghe nhạc",
++    "AI tools", "Công cụ AI",
++    "Your listening", "Hoạt động nghe nhạc",
++    "AI-assisted music tools, lyrics and private listening insights.", "Công cụ âm nhạc hỗ trợ AI, lời bài hát và thống kê nghe nhạc riêng tư.",
++    "AI provider requests use the provider and privacy settings you configure. Listening statistics stay on this device.", "Yêu cầu gửi đến nhà cung cấp AI sử dụng cài đặt nhà cung cấp và quyền riêng tư bạn đã chọn. Thống kê nghe nhạc chỉ lưu trên thiết bị này.",
++    "AI DJ", "DJ AI",
++    "Lyrics & translation", "Lời bài hát & dịch thuật",
++    "AI providers & keys", "Nhà cung cấp AI & khóa API",
++    "Listening statistics", "Thống kê nghe nhạc",
++    "Developer", "Nhà phát triển",
+     0,
+ };
+diff --git a/tweak/Sources/Core/Languages/zh_Hans.m b/tweak/Sources/Core/Languages/zh_Hans.m
+index c76e16ea94..d34a798b3d 100644
+--- a/tweak/Sources/Core/Languages/zh_Hans.m
++++ b/tweak/Sources/Core/Languages/zh_Hans.m
+@@ -2934,5 +2934,15 @@
+     "Gentle", "轻柔",
+     "Rich", "浓密",
+     "Detected device", "检测到的设备",
++    "AI & Listening", "AI 与聆听",
++    "AI tools", "AI 工具",
++    "Your listening", "你的聆听记录",
++    "AI-assisted music tools, lyrics and private listening insights.", "AI 音乐工具、歌词以及私密聆听数据。",
++    "AI provider requests use the provider and privacy settings you configure. Listening statistics stay on this device.", "发送给 AI 服务提供方的请求会使用你配置的服务和隐私设置。聆听统计仅保存在此设备上。",
++    "AI DJ", "AI DJ",
++    "Lyrics & translation", "歌词与翻译",
++    "AI providers & keys", "AI 服务提供方与密钥",
++    "Listening statistics", "聆听统计",
++    "Developer", "开发者",
+     0,
+ };
+diff --git a/tweak/Sources/Core/Languages/zh_Hant.m b/tweak/Sources/Core/Languages/zh_Hant.m
+index 473f6495fc..31ef8eb82e 100644
+--- a/tweak/Sources/Core/Languages/zh_Hant.m
++++ b/tweak/Sources/Core/Languages/zh_Hant.m
+@@ -2934,5 +2934,15 @@
+     "Gentle", "輕柔",
+     "Rich", "濃密",
+     "Detected device", "偵測到的裝置",
++    "AI & Listening", "AI 與聆聽",
++    "AI tools", "AI 工具",
++    "Your listening", "你的聆聽紀錄",
++    "AI-assisted music tools, lyrics and private listening insights.", "AI 音樂工具、歌詞以及私人聆聽資料。",
++    "AI provider requests use the provider and privacy settings you configure. Listening statistics stay on this device.", "傳送至 AI 服務提供者的請求會使用你設定的服務與隱私選項。聆聽統計只會儲存在這部裝置上。",
++    "AI DJ", "AI DJ",
++    "Lyrics & translation", "歌詞與翻譯",
++    "AI providers & keys", "AI 服務提供者與金鑰",
++    "Listening statistics", "聆聽統計",
++    "Developer", "開發者",
+     0,
+ };
