@@ -1,0 +1,9 @@
+Package: com.kings9vippro.chromespotifyglass
+Name: Chrome Spotify Glass
+Version: 0.1.0
+Architecture: iphoneos-arm64
+Description: Adaptive glass navigation styling for the Spotify iOS client.
+Maintainer: kings9vippro
+Author: kings9vippro
+Section: Tweaks
+Depends: mobilesubstrate
