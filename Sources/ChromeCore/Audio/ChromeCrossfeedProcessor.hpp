@@ -3,7 +3,7 @@
 #include <cstddef>
 #include <cstdint>
 
-#include "bs2b.h"
+#include "../../../vendor/audio-dsp/bs2b/src/bs2b.h"
 
 namespace chrome::audio {
 
