@@ -5,6 +5,9 @@ Updated: 2027-01-01
 ## Verified in source
 
 - The repository contains a rootless Theos tweak target under `theos/`, filtered to Spotify bundle ID `com.spotify.client`.
+- Content-area left/right tab swipes now avoid touches inside the tab bar and horizontally scrollable scroll views.
+- The winter selected-tab capsule has one spring-position animator; the redundant UIKit image-view animation was removed.
+- Static source validation and a dedicated arm64/arm64e Theos build workflow were added; recent Actions runs are cancelled and do not prove a build.
 - Package metadata and tweak startup identity credit `Anh Khôi` as developer.
 - Theos configuration targets `arm64` and `arm64e`, iOS 16.1+, with `-O2` for Objective-C/Logos and C++.
 - Chrome-owned UIKit components are under `Sources/ChromeGlass/`.
