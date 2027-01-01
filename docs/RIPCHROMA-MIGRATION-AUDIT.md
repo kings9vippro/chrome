@@ -49,3 +49,17 @@ The input bundle contains certificate-like `.p12` and `.p7b` files, plus app con
 ## Reproducibility
 
 The archive hash above identifies the exact input inspected. The module sizes, Mach-O platform load commands, exported symbol names, and selected strings were inspected locally with ZIP/plist and Mach-O tooling. This is a static inventory, not source recovery, runtime tracing, or proof of compatibility.
+
+
+## Vitrine overlap check
+
+The current Vitrine `main` already contains a maintained Glass implementation and a dedicated harness:
+
+- `tweak/Sources/Redesigned/Kit/SGRGlass.m` and `SGRGlass.h`: control-level glass surfaces, including circles, capsules, rounded shapes, grouped pills, floating cards, and title capsules.
+- `tweak/Sources/Redesigned/Kit/SGRTokens.m`: shared dimensions, spacing, glass film, typography, and appearance tokens.
+- `tweak/Sources/Core/SGLegacyGlass.m`: legacy glass implementation and availability handling for pre-iOS-26 systems.
+- `harness/glass/README.md` and `harness/glass/main.m`: simulator harness for glass layering and Reduce Transparency behavior.
+
+**Decision:** do not port or duplicate the Glass UI binary as a separate C++/Rust renderer. The first integration path should reuse Vitrine's existing Objective-C implementation and tokens, then adapt the required screens to Chrome. This is the strongest way to avoid duplicate Glass stacks and preserve UIKit behavior. The harness itself notes that simulator rendering cannot validate the real iOS 26 refraction artifact; physical-device validation is still required.
+
+The Vitrine Glass implementation is Objective-C/UIKit code. A wholesale C++/Rust rewrite would add FFI and lifecycle complexity without a demonstrated benefit. Keep UI and UIKit lifecycle in Objective-C/Objective-C++; reserve C++/Rust for portable algorithms with a clearly testable boundary.
