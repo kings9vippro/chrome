@@ -1,10 +1,157 @@
 diff --git a/tweak/Sources/App/About/AboutSettings.m b/tweak/Sources/App/About/AboutSettings.m
+index 54733fa67c..cacba4f320 100644
 --- a/tweak/Sources/App/About/AboutSettings.m
 +++ b/tweak/Sources/App/About/AboutSettings.m
-@@ -96,6 +96,7 @@ UIViewController *SGAboutPage(void) {
+@@ -95,7 +95,8 @@ static void confirmClearKeychain(void) {
+     if (SGWhatsNewChanges().count) [links insertObject:withSymbol(SGActionRow(@"What's New", nil, ^{ SGShowWhatsNew(); }), @"sparkles") atIndex:links.count - 1];
      NSMutableArray<SGModRow *> *build = [NSMutableArray arrayWithObjects:updates, betas,
          SGStatRow(@"Version", ^NSString *{ return SG_BUILD_STAMP[0] ? @(SG_VERSION " (" SG_BUILD_STAMP ")") : @(SG_VERSION); }),
-         SGStatRow(@"Spotify", ^NSString *{ return spotify; }), nil];
-+    [build addObject:SGStatRow(@"Developer", ^NSString *{ return @"Phạm Anh Khôi"; })];
+-        SGStatRow(@"Spotify", ^NSString *{ return spotify; }), nil];
++        SGStatRow(@"Spotify", ^NSString *{ return spotify; }),
++        SGStatRow(@"Developer", ^NSString *{ return @"Phạm Anh Khôi"; }), nil];
      SGModRow *signedUntil = SGSigningExpiryRow();
      if (signedUntil) [build addObject:signedUntil];
+     __block __weak SGModPage *weakPage;
+diff --git a/tweak/Sources/Core/Languages/de.m b/tweak/Sources/Core/Languages/de.m
+index 80cf140908..44ac3f81a2 100644
+--- a/tweak/Sources/Core/Languages/de.m
++++ b/tweak/Sources/Core/Languages/de.m
+@@ -2934,5 +2934,6 @@
+     "Gentle", "Sanft",
+     "Rich", "Stark",
+     "Detected device", "Erkanntes Gerät",
++    "Developer", "Entwickler",
+     0,
+ };
+diff --git a/tweak/Sources/Core/Languages/es.m b/tweak/Sources/Core/Languages/es.m
+index 6391101fbc..f8bce5c29f 100644
+--- a/tweak/Sources/Core/Languages/es.m
++++ b/tweak/Sources/Core/Languages/es.m
+@@ -2934,5 +2934,6 @@
+     "Gentle", "Suave",
+     "Rich", "Intensa",
+     "Detected device", "Dispositivo detectado",
++    "Developer", "Desarrollador",
+     0,
+ };
+diff --git a/tweak/Sources/Core/Languages/fr.m b/tweak/Sources/Core/Languages/fr.m
+index 1918963436..5d4ed97edc 100644
+--- a/tweak/Sources/Core/Languages/fr.m
++++ b/tweak/Sources/Core/Languages/fr.m
+@@ -2934,5 +2934,6 @@
+     "Gentle", "Légère",
+     "Rich", "Forte",
+     "Detected device", "Appareil détecté",
++    "Developer", "Développeur",
+     0,
+ };
+diff --git a/tweak/Sources/Core/Languages/it.m b/tweak/Sources/Core/Languages/it.m
+index 319b3cd049..63c56dac13 100644
+--- a/tweak/Sources/Core/Languages/it.m
++++ b/tweak/Sources/Core/Languages/it.m
+@@ -2934,5 +2934,6 @@
+     "Gentle", "Leggera",
+     "Rich", "Intensa",
+     "Detected device", "Dispositivo rilevato",
++    "Developer", "Sviluppatore",
+     0,
+ };
+diff --git a/tweak/Sources/Core/Languages/ja.m b/tweak/Sources/Core/Languages/ja.m
+index ae61bcb938..0d00377f86 100644
+--- a/tweak/Sources/Core/Languages/ja.m
++++ b/tweak/Sources/Core/Languages/ja.m
+@@ -2934,5 +2934,6 @@
+     "Gentle", "弱",
+     "Rich", "強",
+     "Detected device", "検出されたデバイス",
++    "Developer", "開発者",
+     0,
+ };
+diff --git a/tweak/Sources/Core/Languages/ko.m b/tweak/Sources/Core/Languages/ko.m
+index dc6ba4e82f..70b1537888 100644
+--- a/tweak/Sources/Core/Languages/ko.m
++++ b/tweak/Sources/Core/Languages/ko.m
+@@ -2934,5 +2934,6 @@
+     "Gentle", "약하게",
+     "Rich", "풍성하게",
+     "Detected device", "감지된 기기",
++    "Developer", "개발자",
+     0,
+ };
+diff --git a/tweak/Sources/Core/Languages/nl.m b/tweak/Sources/Core/Languages/nl.m
+index ea76db05c2..00e6299d94 100644
+--- a/tweak/Sources/Core/Languages/nl.m
++++ b/tweak/Sources/Core/Languages/nl.m
+@@ -2934,5 +2934,6 @@
+     "Gentle", "Licht",
+     "Rich", "Veel",
+     "Detected device", "Gedetecteerd apparaat",
++    "Developer", "Ontwikkelaar",
+     0,
+ };
+diff --git a/tweak/Sources/Core/Languages/pl.m b/tweak/Sources/Core/Languages/pl.m
+index 30a2c512df..ad03908539 100644
+--- a/tweak/Sources/Core/Languages/pl.m
++++ b/tweak/Sources/Core/Languages/pl.m
+@@ -2934,5 +2934,6 @@
+     "Gentle", "Delikatny",
+     "Rich", "Obfity",
+     "Detected device", "Wykryte urządzenie",
++    "Developer", "Deweloper",
+     0,
+ };
+diff --git a/tweak/Sources/Core/Languages/pt_BR.m b/tweak/Sources/Core/Languages/pt_BR.m
+index b4b2a6d440..602946b20e 100644
+--- a/tweak/Sources/Core/Languages/pt_BR.m
++++ b/tweak/Sources/Core/Languages/pt_BR.m
+@@ -2934,5 +2934,6 @@
+     "Gentle", "Suave",
+     "Rich", "Forte",
+     "Detected device", "Dispositivo detectado",
++    "Developer", "Desenvolvedor",
+     0,
+ };
+diff --git a/tweak/Sources/Core/Languages/ru.m b/tweak/Sources/Core/Languages/ru.m
+index 5b263d2986..8b9166e225 100644
+--- a/tweak/Sources/Core/Languages/ru.m
++++ b/tweak/Sources/Core/Languages/ru.m
+@@ -2935,5 +2935,6 @@
+     "Gentle", "Лёгкий",
+     "Rich", "Сильный",
+     "Detected device", "Обнаруженное устройство",
++    "Developer", "Разработчик",
+     0,
+ };
+diff --git a/tweak/Sources/Core/Languages/vi.m b/tweak/Sources/Core/Languages/vi.m
+index 8d2cc367ab..45b4491a9c 100644
+--- a/tweak/Sources/Core/Languages/vi.m
++++ b/tweak/Sources/Core/Languages/vi.m
+@@ -2934,5 +2934,6 @@
+     "Gentle", "Nhẹ",
+     "Rich", "Dày",
+     "Detected device", "Thiết bị được nhận diện",
++    "Developer", "Nhà phát triển",
+     0,
+ };
+diff --git a/tweak/Sources/Core/Languages/zh_Hans.m b/tweak/Sources/Core/Languages/zh_Hans.m
+index c76e16ea94..1b64a8f4ec 100644
+--- a/tweak/Sources/Core/Languages/zh_Hans.m
++++ b/tweak/Sources/Core/Languages/zh_Hans.m
+@@ -2934,5 +2934,6 @@
+     "Gentle", "轻柔",
+     "Rich", "浓密",
+     "Detected device", "检测到的设备",
++    "Developer", "开发者",
+     0,
+ };
+diff --git a/tweak/Sources/Core/Languages/zh_Hant.m b/tweak/Sources/Core/Languages/zh_Hant.m
+index 473f6495fc..141939a71a 100644
+--- a/tweak/Sources/Core/Languages/zh_Hant.m
++++ b/tweak/Sources/Core/Languages/zh_Hant.m
+@@ -2934,5 +2934,6 @@
+     "Gentle", "輕柔",
+     "Rich", "濃密",
+     "Detected device", "偵測到的裝置",
++    "Developer", "開發者",
+     0,
+ };
