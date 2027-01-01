@@ -82,6 +82,12 @@ if "ChromeObserveGlassAccessibility" not in playlist_adapter:
 if "UIAccessibilityReduceTransparencyStatusDidChangeNotification" not in playlist_adapter:
     errors.append("Playlist glass controls do not register the Reduce Transparency notification.")
 
+glass_view = read("Sources/ChromeGlass/ChromeGlassView.m")
+if "CAGradientLayer" not in glass_view or "specularLayer" not in glass_view:
+    errors.append("Adaptive glass specular reflection layer is missing.")
+if "UIAccessibilityIsReduceTransparencyEnabled()" not in glass_view or "self.specularLayer.colors" not in glass_view:
+    errors.append("Glass reflection does not provide an accessibility-aware fallback.")
+
 audio_monitor = read("Sources/ChromeCore/Audio/ChromeAudioSessionMonitor.mm")
 audio_monitor_header = read("Sources/ChromeCore/Audio/ChromeAudioSessionMonitor.hpp")
 theos_makefile = read("theos/Makefile")
