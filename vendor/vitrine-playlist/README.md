@@ -2,7 +2,7 @@
 
 Upstream: https://github.com/kings9vippro/vitrine
 Pinned revision: 18b0f82b35febab571b759fdc3b224884b145772
-License: GNU GPL-3.0-or-later (see LICENSE).
+License: GNU GPL-3.0 (see LICENSE).
 
 The two source files below are copied verbatim from Vitrine:
 - `PlaylistAddSongs.x`
