@@ -1,9 +1,12 @@
 #import <UIKit/UIKit.h>
 #import <objc/runtime.h>
 #import "ChromeTabBarStyler.h"
+#import "ChromeTabGlyphView.h"
 
 static const void *ChromeTabSwipeRecognizerKey = &ChromeTabSwipeRecognizerKey;
 static const void *ChromeTabItemConfiguredKey = &ChromeTabItemConfiguredKey;
+static const void *ChromeTabGlyphViewsKey = &ChromeTabGlyphViewsKey;
+static const void *ChromeLastGlyphIndexKey = &ChromeLastGlyphIndexKey;
 
 @interface UITabBarController (ChromeNavigation)
 - (void)chrome_handleTabSwipe:(UISwipeGestureRecognizer *)recognizer;
@@ -34,23 +37,57 @@ static void ChromeConfigureFourTabItems(UITabBarController *controller) {
     if (items.count != 4) return;
 
     NSArray<NSString *> *titles = @[@"Trang chủ", @"Tìm kiếm", @"Thư viện", @"Tạo"];
-    NSArray<NSString *> *normalSymbols = @[@"house", @"magnifyingglass", @"books.vertical", @"plus.square"];
-    NSArray<NSString *> *selectedSymbols = @[@"house.fill", @"magnifyingglass", @"books.vertical.fill", @"plus.square.fill"];
-
-    UIImageSymbolConfiguration *configuration =
-        [UIImageSymbolConfiguration configurationWithPointSize:19.0 weight:UIImageSymbolWeight.medium scale:UIImageSymbolScale.medium];
+    static UIImage *transparentImage;
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{
+        UIGraphicsBeginImageContextWithOptions(CGSizeMake(1.0, 1.0), NO, 1.0);
+        transparentImage = UIGraphicsGetImageFromCurrentImageContext();
+        UIGraphicsEndImageContext();
+    });
 
     [items enumerateObjectsUsingBlock:^(UITabBarItem *item, NSUInteger index, BOOL *stop) {
         if (objc_getAssociatedObject(item, ChromeTabItemConfiguredKey)) return;
-
-        UIImage *normal = [UIImage systemImageNamed:normalSymbols[index] withConfiguration:configuration];
-        UIImage *selected = [UIImage systemImageNamed:selectedSymbols[index] withConfiguration:configuration];
         item.title = titles[index];
-        if (normal) item.image = [normal imageWithRenderingMode:UIImageRenderingModeAlwaysTemplate];
-        if (selected) item.selectedImage = [selected imageWithRenderingMode:UIImageRenderingModeAlwaysTemplate];
+        item.image = [transparentImage imageWithRenderingMode:UIImageRenderingModeAlwaysOriginal];
+        item.selectedImage = [transparentImage imageWithRenderingMode:UIImageRenderingModeAlwaysOriginal];
         item.accessibilityLabel = titles[index];
         objc_setAssociatedObject(item, ChromeTabItemConfiguredKey, @YES, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
     }];
+}
+
+static void ChromeUpdateTabGlyphs(UITabBar *bar) {
+    NSArray<UITabBarItem *> *items = bar.items;
+    if (items.count != 4) return;
+
+    NSMutableArray<ChromeTabGlyphView *> *glyphs = objc_getAssociatedObject(bar, ChromeTabGlyphViewsKey);
+    if (!glyphs || glyphs.count != 4) {
+        [glyphs makeObjectsPerformSelector:@selector(removeFromSuperview)];
+        glyphs = [NSMutableArray arrayWithCapacity:4];
+        for (NSUInteger i = 0; i < 4; i++) {
+            ChromeTabGlyphView *glyph = [[ChromeTabGlyphView alloc] initWithKind:(ChromeTabGlyphKind)i];
+            glyph.frame = CGRectMake(0, 0, 28, 28);
+            [bar addSubview:glyph];
+            [glyphs addObject:glyph];
+        }
+        objc_setAssociatedObject(bar, ChromeTabGlyphViewsKey, glyphs, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+        objc_setAssociatedObject(bar, ChromeLastGlyphIndexKey, @(-1), OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+    }
+
+    CGFloat slotWidth = CGRectGetWidth(bar.bounds) / 4.0;
+    for (NSUInteger i = 0; i < glyphs.count; i++) {
+        ChromeTabGlyphView *glyph = glyphs[i];
+        glyph.frame = CGRectMake(slotWidth * ((CGFloat)i + 0.5) - 14.0, 7.0, 28.0, 28.0);
+        [bar bringSubviewToFront:glyph];
+    }
+
+    NSInteger selected = (NSInteger)[items indexOfObjectIdenticalTo:bar.selectedItem];
+    if (selected < 0 || selected >= 4) selected = 0;
+    NSInteger previous = [objc_getAssociatedObject(bar, ChromeLastGlyphIndexKey) integerValue];
+    if (previous == selected) return;
+    for (NSUInteger i = 0; i < glyphs.count; i++) {
+        [glyphs[i] setSelected:((NSInteger)i == selected) animated:(previous >= 0)];
+    }
+    objc_setAssociatedObject(bar, ChromeLastGlyphIndexKey, @(selected), OBJC_ASSOCIATION_RETAIN_NONATOMIC);
 }
 
 static void ChromeInstallTabSwipe(UITabBarController *controller) {
@@ -108,6 +145,7 @@ static void ChromeInstallTabSwipe(UITabBarController *controller) {
     }
 
     [ChromeTabBarStyler applyToTabBar:bar];
+    ChromeUpdateTabGlyphs(bar);
 }
 
 %end
