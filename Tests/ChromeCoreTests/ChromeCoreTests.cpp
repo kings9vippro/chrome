@@ -82,11 +82,15 @@ int main() {
     AudioDiagnostics diagnostics;
     diagnostics.record(DiagnosticEvent::PlaybackStarted);
     diagnostics.record(DiagnosticEvent::BufferUnderrun);
+    diagnostics.record(DiagnosticEvent::RouteChanged);
     diagnostics.record(DiagnosticEvent::OutputLatencySample, 40.0);
     diagnostics.record(DiagnosticEvent::OutputLatencySample, 60.0);
+    diagnostics.record(DiagnosticEvent::OutputLatencySample, std::numeric_limits<double>::quiet_NaN());
+    diagnostics.record(DiagnosticEvent::OutputLatencySample, 10001.0);
     auto snapshot = diagnostics.snapshot();
     assert(snapshot.playbackStarts == 1);
     assert(snapshot.bufferUnderruns == 1);
+    assert(snapshot.routeChanges == 1);
     assert(snapshot.latencySamples == 2);
     assert(std::abs(snapshot.averageOutputLatencyMs - 50.0) < 1e-6);
     diagnostics.reset();
