@@ -13,7 +13,14 @@ let package = Package(
         .target(
             name: "ChromeCore",
             path: "Sources/ChromeCore",
-            exclude: ["README.md", "Runtime", "Storage"],
+            exclude: [
+                "README.md",
+                "Runtime",
+                "Storage",
+                // AVAudioSession monitoring is an iOS/Objective-C++ tweak adapter.
+                // Keep it in the Theos target, not the portable C++ core package.
+                "Audio/ChromeAudioSessionMonitor.mm"
+            ],
             sources: ["AutoMix", "Audio"],
             publicHeadersPath: ".",
             cxxSettings: [.headerSearchPath(".")]
