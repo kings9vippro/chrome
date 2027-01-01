@@ -5,6 +5,7 @@
 @property (nonatomic, strong) UIVisualEffectView *materialView;
 @property (nonatomic, strong) UIView *opaqueSurface;
 @property (nonatomic, strong) UIView *highlightView;
+@property (nonatomic, strong) CAGradientLayer *specularLayer;
 @end
 
 @implementation ChromeGlassView
@@ -37,6 +38,14 @@
     _highlightView.layer.borderWidth = 1.0 / UIScreen.mainScreen.scale;
     _highlightView.layer.borderColor = [UIColor colorWithWhite:1.0 alpha:0.20].CGColor;
     [self addSubview:_highlightView];
+
+    // A restrained two-edge reflection gives the material depth without
+    // animating or continuously invalidating the view during scrolling.
+    _specularLayer = [CAGradientLayer layer];
+    _specularLayer.startPoint = CGPointMake(0.5, 0.0);
+    _specularLayer.endPoint = CGPointMake(0.5, 1.0);
+    _specularLayer.locations = @[@0.0, @0.28, @0.72, @1.0];
+    [_highlightView.layer addSublayer:_specularLayer];
 
     [NSLayoutConstraint activateConstraints:@[
         [_opaqueSurface.leadingAnchor constraintEqualToAnchor:self.leadingAnchor],
@@ -82,6 +91,7 @@
     self.materialView.layer.cornerRadius = self.cornerRadius;
     self.materialView.clipsToBounds = YES;
     self.highlightView.layer.cornerRadius = self.cornerRadius;
+    self.specularLayer.frame = self.highlightView.bounds;
 }
 
 - (void)traitCollectionDidChange:(UITraitCollection *)previousTraitCollection {
@@ -103,6 +113,12 @@
         }];
         self.opaqueSurface.backgroundColor = surface;
         self.highlightView.layer.borderColor = [UIColor separatorColor].CGColor;
+        self.specularLayer.colors = @[
+            (id)[UIColor colorWithWhite:1.0 alpha:0.045].CGColor,
+            (id)UIColor.clearColor.CGColor,
+            (id)UIColor.clearColor.CGColor,
+            (id)[UIColor colorWithWhite:1.0 alpha:0.018].CGColor
+        ];
     } else {
         self.opaqueSurface.hidden = YES;
         UIBlurEffectStyle style = self.prominent
@@ -110,6 +126,14 @@
             : UIBlurEffectStyleSystemThinMaterial;
         self.materialView.effect = [UIBlurEffect effectWithStyle:style];
         self.highlightView.layer.borderColor = [UIColor colorWithWhite:1.0 alpha:0.20].CGColor;
+        CGFloat topAlpha = self.prominent ? 0.20 : 0.13;
+        CGFloat bottomAlpha = self.prominent ? 0.055 : 0.035;
+        self.specularLayer.colors = @[
+            (id)[UIColor colorWithWhite:1.0 alpha:topAlpha].CGColor,
+            (id)UIColor.clearColor.CGColor,
+            (id)UIColor.clearColor.CGColor,
+            (id)[UIColor colorWithWhite:1.0 alpha:bottomAlpha].CGColor
+        ];
     }
     self.highlightView.alpha = self.prominent ? 1.0 : 0.72;
 }
