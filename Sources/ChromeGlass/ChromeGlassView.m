@@ -53,8 +53,16 @@
         [_highlightView.bottomAnchor constraintEqualToAnchor:self.bottomAnchor],
     ]];
 
+    [NSNotificationCenter.defaultCenter addObserver:self
+                                               selector:@selector(refreshMaterial)
+                                                   name:UIAccessibilityReduceTransparencyStatusDidChangeNotification
+                                                 object:nil];
     [self refreshMaterial];
     return self;
+}
+
+- (void)dealloc {
+    [NSNotificationCenter.defaultCenter removeObserver:self];
 }
 
 - (void)setCornerRadius:(CGFloat)cornerRadius {
