@@ -2,7 +2,9 @@
 
 ## Accepted visual direction
 
-The previous neon-gradient outline is rejected and removed. The navigation is now a Christmas / winter treatment rather than a perimeter LED:
+The previous neon-gradient outline is rejected and removed. The navigation now follows the Telegram-style floating pill structure from the supplied reference video, with a Christmas / winter treatment rather than a perimeter LED:
+- A true floating pill, inset horizontally from the screen edges and lifted above the Home Indicator safe area; the whole bar has a continuous capsule silhouette with large rounded ends.
+- A separate selected-tab capsule sits behind the active item and slides to the next slot with a spring animation; the selected icon also has its own short spring response.
 - A dark, cool frosted-glass surface with no neon border, no animated perimeter stroke, and no LED sweep.
 - A very thin, irregular snow accumulation along the top edge, with soft white frost shading.
 - Three restrained particle families: small six-armed snow crystals, tiny powder flakes, and occasional faint ice glints.
@@ -10,6 +12,11 @@ The previous neon-gradient outline is rejected and removed. The navigation is no
 - Selected tab feedback is a short, subtle spring scale response; the icon remains legible and there is no glowing neon halo.
 
 ## Native implementation
+
+- `theos/Tweak.xm` positions the native tab bar as a floating pill: 14 pt horizontal inset, 72 pt height, and an 8 pt gap above the bottom safe area (with a minimum inset for devices where safe-area values are not yet available).
+- `theos/ChromeTabBarStyler.m` applies continuous capsule cornering, a separate soft shadow layer, a selected-item capsule, and spring-driven selection transitions while preserving the original tab item selection.
+
+
 
 Source: `theos/ChromeTabBarStyler.m`
 
