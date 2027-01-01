@@ -207,6 +207,12 @@ static NSArray<CAEmitterCell *> *ChromeBuildSnowCells(void) {
 }
 
 - (void)updateEnvironment {
+    if (!NSThread.isMainThread) {
+        dispatch_async(dispatch_get_main_queue(), ^{
+            [self updateEnvironment];
+        });
+        return;
+    }
     UITabBar *tabBar = self.tabBar;
     BOOL shouldAnimate = tabBar.window != nil &&
         UIApplication.sharedApplication.applicationState == UIApplicationStateActive &&
