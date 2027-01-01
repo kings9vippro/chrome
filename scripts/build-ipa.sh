@@ -7,7 +7,7 @@ if [[ -z "$IPA" || ! -f "$IPA" ]]; then
   echo "Usage: $0 /path/to/decrypted-spotify.ipa [output.ipa]" >&2
   exit 2
 fi
-for tool in make python3 cyan ldid; do
+for tool in gmake python3 cyan ldid; do
   command -v "$tool" >/dev/null 2>&1 || { echo "Missing required tool: $tool" >&2; exit 1; }
 done
 python3 - "$IPA" <<'PY'
@@ -31,7 +31,7 @@ except (OSError, zipfile.BadZipFile, KeyError, plistlib.InvalidFileException) as
 PY
 mkdir -p "$(dirname "$OUTPUT")"
 echo "==> Building Chrome rootless tweak for arm64/arm64e"
-env -u MAKELEVEL make -C "$ROOT/theos" clean package
+env -u MAKELEVEL gmake -C "$ROOT/theos" clean package
 DEB="$(find "$ROOT/theos/packages" -maxdepth 1 -type f -name '*.deb' -print | sort | tail -n 1)"
 if [[ -z "$DEB" || ! -s "$DEB" ]]; then
   echo "Theos did not produce a .deb package" >&2
