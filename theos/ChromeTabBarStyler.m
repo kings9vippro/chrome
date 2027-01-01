@@ -178,6 +178,7 @@ static NSArray<CAEmitterCell *> *ChromeBuildSnowCells(void) {
     [center addObserver:self selector:@selector(updateEnvironment) name:UIApplicationDidBecomeActiveNotification object:nil];
     [center addObserver:self selector:@selector(updateEnvironment) name:UIApplicationWillResignActiveNotification object:nil];
     [center addObserver:self selector:@selector(updateEnvironment) name:UIAccessibilityReduceMotionStatusDidChangeNotification object:nil];
+    [center addObserver:self selector:@selector(updateEnvironment) name:UIAccessibilityReduceTransparencyStatusDidChangeNotification object:nil];
     [center addObserver:self selector:@selector(updateEnvironment) name:NSProcessInfoPowerStateDidChangeNotification object:nil];
 
     [self layout];
@@ -282,6 +283,23 @@ static NSArray<CAEmitterCell *> *ChromeBuildSnowCells(void) {
         return;
     }
     UITabBar *tabBar = self.tabBar;
+    if (!tabBar) return;
+
+    // Refresh the material immediately when Reduce Transparency changes.
+    // Re-applying the appearance here avoids waiting for an unrelated layout pass.
+    UITabBarAppearance *appearance = [tabBar.standardAppearance copy];
+    if (!appearance) {
+        appearance = [UITabBarAppearance new];
+        [appearance configureWithTransparentBackground];
+    }
+    appearance.backgroundEffect = UIAccessibilityIsReduceTransparencyEnabled()
+        ? nil
+        : [UIBlurEffect effectWithStyle:UIBlurEffectStyleSystemThinMaterial];
+    tabBar.standardAppearance = appearance;
+    if (@available(iOS 15.0, *)) {
+        tabBar.scrollEdgeAppearance = appearance;
+    }
+
     BOOL shouldAnimate = tabBar.window != nil &&
         UIApplication.sharedApplication.applicationState == UIApplicationStateActive &&
         !UIAccessibilityIsReduceMotionEnabled() &&
