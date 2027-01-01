@@ -30,6 +30,8 @@ jobs:
     steps:
       - name: Checkout Chrome
         uses: actions/checkout@v4
+        with:
+          ref: main
 
       - name: Select Xcode
         uses: maxim-lobanov/setup-xcode@v1

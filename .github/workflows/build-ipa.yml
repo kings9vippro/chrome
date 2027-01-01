@@ -21,6 +21,8 @@ jobs:
     steps:
       - name: Checkout Chrome
         uses: actions/checkout@v4
+        with:
+          ref: main
 
       - name: Hide sensitive workflow inputs
         uses: levibostian/action-hide-sensitive-inputs@39cfbde19b3251728d2357dd0648172d1202c1ee
