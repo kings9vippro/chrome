@@ -34,7 +34,6 @@ let package = Package(
             name: "ChromeCoreTests",
             dependencies: ["ChromeCore"],
             path: "Tests/ChromeCoreTests",
-            cxxSettings: [.headerSearchPath("../../Sources/ChromeCore")]
         )
     ],
     cxxLanguageStandard: .cxx17
