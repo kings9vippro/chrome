@@ -19,7 +19,7 @@ The imported Vitrine sources remain coupled to Vitrine's Spotify-specific view t
 - Core declarations such as `SGRuntime.h` refer to runtime services and app-specific facilities not supplied by this selected subset.
 - The full playlist source files remain under `vendor/vitrine-playlist/`; they depend on `SGCore`, `SGRKit`, `SGRRepaint`, Pages and Spotify-specific classes. Chrome currently compiles a separate, narrower playlist visual adapter.
 
-This is a source import, not a completed port. A successful Theos build and device-level runtime tests are still required. Recent GitHub Actions runs were cancelled before producing build results, so no successful compile is claimed.
+This is a source import, not a completed port. A successful Theos build and device-level runtime tests are still required. The active Chrome core CMake/Swift checks passed in GitHub Actions run 53139912015, and the active Theos rootless arm64/arm64e package build passed in run 53139912127. These results validate the active Chrome target only, not this excluded Vitrine snapshot.
 
 ## Compatibility
 Vitrine's redesigned implementation uses `UIGlassEffect` on iOS 26+ and legacy/blur paths on earlier systems. Some legacy paths use private Core Animation APIs and must remain guarded and fail-soft. Do not claim support for a device or iOS version until it has been built and tested there.
