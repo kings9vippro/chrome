@@ -130,6 +130,7 @@ static NSArray<CAEmitterCell *> *ChromeBuildSnowCells(void) {
 @property (nonatomic, strong) CAShapeLayer *snowCapLayer;
 @property (nonatomic, strong) CAShapeLayer *selectionLayer;
 @property (nonatomic, strong) CALayer *shadowLayer;
+@property (nonatomic) NSInteger lastSelectedIndex;
 - (instancetype)initWithTabBar:(UITabBar *)tabBar;
 - (void)layout;
 - (void)updateEnvironment;
@@ -142,6 +143,7 @@ static NSArray<CAEmitterCell *> *ChromeBuildSnowCells(void) {
     if (!self) return nil;
 
     _tabBar = tabBar;
+    _lastSelectedIndex = NSNotFound;
 
     _selectionLayer = [CAShapeLayer layer];
     _selectionLayer.name = @"Chrome.Winter.SelectedTabCapsule";
@@ -219,16 +221,31 @@ static NSArray<CAEmitterCell *> *ChromeBuildSnowCells(void) {
             capsuleWidth,
             capsuleHeight
         );
-        if (!self.selectionLayer.path) {
-            self.selectionLayer.frame = capsuleFrame;
+        BOOL sizeChanged = fabs(CGRectGetWidth(self.selectionLayer.bounds) - capsuleWidth) > 0.5 ||
+                           fabs(CGRectGetHeight(self.selectionLayer.bounds) - capsuleHeight) > 0.5;
+        if (!self.selectionLayer.path || sizeChanged) {
+            self.selectionLayer.bounds = CGRectMake(0.0, 0.0, capsuleWidth, capsuleHeight);
+            self.selectionLayer.position = CGPointMake(CGRectGetMidX(capsuleFrame), CGRectGetMidY(capsuleFrame));
             self.selectionLayer.path = [UIBezierPath bezierPathWithRoundedRect:self.selectionLayer.bounds cornerRadius:capsuleHeight * 0.5].CGPath;
-        } else if (fabs(CGRectGetWidth(self.selectionLayer.bounds) - capsuleWidth) > 0.5 ||
-                   fabs(CGRectGetHeight(self.selectionLayer.bounds) - capsuleHeight) > 0.5) {
-            self.selectionLayer.frame = CGRectMake(CGRectGetMinX(self.selectionLayer.frame),
-                                                   (CGRectGetHeight(bounds) - capsuleHeight) * 0.5,
-                                                   capsuleWidth, capsuleHeight);
-            self.selectionLayer.path = [UIBezierPath bezierPathWithRoundedRect:self.selectionLayer.bounds cornerRadius:capsuleHeight * 0.5].CGPath;
+        } else {
+            CGPoint targetPosition = CGPointMake(CGRectGetMidX(capsuleFrame), CGRectGetMidY(capsuleFrame));
+            BOOL selectionChanged = self.lastSelectedIndex != (NSInteger)selectedIndex;
+            if (selectionChanged && self.lastSelectedIndex != NSNotFound && !UIAccessibilityIsReduceMotionEnabled()) {
+                CGPoint currentPosition = self.selectionLayer.presentationLayer
+                    ? ((CALayer *)self.selectionLayer.presentationLayer).position
+                    : self.selectionLayer.position;
+                CASpringAnimation *slide = [CASpringAnimation animationWithKeyPath:@"position"];
+                slide.fromValue = [NSValue valueWithCGPoint:currentPosition];
+                slide.toValue = [NSValue valueWithCGPoint:targetPosition];
+                slide.damping = 22.0;
+                slide.stiffness = 260.0;
+                slide.mass = 0.85;
+                slide.duration = MIN(0.42, slide.settlingDuration);
+                [self.selectionLayer addAnimation:slide forKey:@"Chrome.Winter.SelectionSlide"];
+            }
+            self.selectionLayer.position = targetPosition;
         }
+        self.lastSelectedIndex = (NSInteger)selectedIndex;
     }
 
     self.snowCapLayer.frame = bounds;
