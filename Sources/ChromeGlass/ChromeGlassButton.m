@@ -3,6 +3,10 @@
 @interface ChromeGlassButton ()
 @property (nonatomic, strong, readwrite) UILabel *titleLabel;
 @property (nonatomic, strong, readwrite) ChromeGlassView *glassView;
+@property (nonatomic, strong) NSLayoutConstraint *titleLeading;
+@property (nonatomic, strong) NSLayoutConstraint *titleTrailing;
+@property (nonatomic, strong) NSLayoutConstraint *titleTop;
+@property (nonatomic, strong) NSLayoutConstraint *titleBottom;
 @property (nonatomic) BOOL trackingPress;
 @end
 
@@ -18,7 +22,7 @@
 
     self.isAccessibilityElement = YES;
     self.accessibilityTraits = UIAccessibilityTraitButton;
-    self.clipsToBounds = NO;
+    self.accessibilityLabel = _title;
 
     _glassView = [[ChromeGlassView alloc] initWithCornerRadius:_cornerRadius];
     _glassView.translatesAutoresizingMaskIntoConstraints = NO;
@@ -36,15 +40,16 @@
     _titleLabel.userInteractionEnabled = NO;
     [_glassView.contentView addSubview:_titleLabel];
 
+    _titleLeading = [_titleLabel.leadingAnchor constraintEqualToAnchor:_glassView.contentView.leadingAnchor constant:_contentInsets.left];
+    _titleTrailing = [_titleLabel.trailingAnchor constraintEqualToAnchor:_glassView.contentView.trailingAnchor constant:-_contentInsets.right];
+    _titleTop = [_titleLabel.topAnchor constraintEqualToAnchor:_glassView.contentView.topAnchor constant:_contentInsets.top];
+    _titleBottom = [_titleLabel.bottomAnchor constraintEqualToAnchor:_glassView.contentView.bottomAnchor constant:-_contentInsets.bottom];
     [NSLayoutConstraint activateConstraints:@[
         [_glassView.leadingAnchor constraintEqualToAnchor:self.leadingAnchor],
         [_glassView.trailingAnchor constraintEqualToAnchor:self.trailingAnchor],
         [_glassView.topAnchor constraintEqualToAnchor:self.topAnchor],
         [_glassView.bottomAnchor constraintEqualToAnchor:self.bottomAnchor],
-        [_titleLabel.leadingAnchor constraintEqualToAnchor:_glassView.contentView.leadingAnchor constant:_contentInsets.left],
-        [_titleLabel.trailingAnchor constraintEqualToAnchor:_glassView.contentView.trailingAnchor constant:-_contentInsets.right],
-        [_titleLabel.topAnchor constraintEqualToAnchor:_glassView.contentView.topAnchor constant:_contentInsets.top],
-        [_titleLabel.bottomAnchor constraintEqualToAnchor:_glassView.contentView.bottomAnchor constant:-_contentInsets.bottom],
+        _titleLeading, _titleTrailing, _titleTop, _titleBottom
     ]];
 
     [self updateVisualStateAnimated:NO];
@@ -55,6 +60,15 @@
     _title = [title copy];
     self.titleLabel.text = _title;
     self.accessibilityLabel = _title;
+    [self invalidateIntrinsicContentSize];
+}
+
+- (void)setContentInsets:(UIEdgeInsets)contentInsets {
+    _contentInsets = contentInsets;
+    self.titleLeading.constant = contentInsets.left;
+    self.titleTrailing.constant = -contentInsets.right;
+    self.titleTop.constant = contentInsets.top;
+    self.titleBottom.constant = -contentInsets.bottom;
     [self invalidateIntrinsicContentSize];
 }
 
@@ -101,7 +115,7 @@
     BOOL shouldSend = self.trackingPress && [self pointInside:[touch locationInView:self] withEvent:event];
     self.trackingPress = NO;
     [self updateVisualStateAnimated:YES];
-    if (shouldSend) [self sendActionsForControlEvents:UIControlEventPrimaryActionTriggered | UIControlEventTouchUpInside];
+    if (shouldSend) [self sendActionsForControlEvents:UIControlEventTouchUpInside];
 }
 
 - (void)cancelTrackingWithEvent:(UIEvent *)event {
