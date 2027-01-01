@@ -12,6 +12,7 @@
 
 
 static const void *ChromeTabSwipeRecognizerKey = &ChromeTabSwipeRecognizerKey;
+static const void *ChromeTabSwipeCoordinatorKey = &ChromeTabSwipeCoordinatorKey;
 static const void *ChromeTabItemConfiguredKey = &ChromeTabItemConfiguredKey;
 static const void *ChromeTabGlyphViewsKey = &ChromeTabGlyphViewsKey;
 static const void *ChromeLastGlyphIndexKey = &ChromeLastGlyphIndexKey;
@@ -98,15 +99,42 @@ static void ChromeUpdateTabGlyphs(UITabBar *bar) {
     objc_setAssociatedObject(bar, ChromeLastGlyphIndexKey, @(selected), OBJC_ASSOCIATION_RETAIN_NONATOMIC);
 }
 
+@interface ChromeTabSwipeCoordinator : NSObject <UIGestureRecognizerDelegate>
+@property (nonatomic, weak) UITabBarController *controller;
+@end
+
+@implementation ChromeTabSwipeCoordinator
+
+- (BOOL)gestureRecognizer:(UIGestureRecognizer *)gestureRecognizer shouldReceiveTouch:(UITouch *)touch {
+    UITabBarController *controller = self.controller;
+    UIView *view = touch.view;
+    while (view) {
+        if (view == controller.tabBar) return NO;
+        if ([view isKindOfClass:UIScrollView.class]) {
+            UIScrollView *scrollView = (UIScrollView *)view;
+            CGFloat horizontalOverflow = scrollView.contentSize.width - scrollView.bounds.size.width;
+            if (horizontalOverflow > 8.0 && scrollView.scrollEnabled) return NO;
+        }
+        view = view.superview;
+    }
+    return YES;
+}
+
+@end
+
 static void ChromeInstallTabSwipe(UITabBarController *controller) {
     if (objc_getAssociatedObject(controller, ChromeTabSwipeRecognizerKey)) return;
+    ChromeTabSwipeCoordinator *coordinator = [ChromeTabSwipeCoordinator new];
+    coordinator.controller = controller;
+
     UISwipeGestureRecognizer *left = [[UISwipeGestureRecognizer alloc]
         initWithTarget:controller action:@selector(chrome_handleTabSwipe:)];
     left.direction = UISwipeGestureRecognizerDirectionLeft;
     left.cancelsTouchesInView = NO;
     left.delaysTouchesBegan = NO;
     left.delaysTouchesEnded = NO;
-    [controller.tabBar addGestureRecognizer:left];
+    left.delegate = coordinator;
+    [controller.view addGestureRecognizer:left];
 
     UISwipeGestureRecognizer *right = [[UISwipeGestureRecognizer alloc]
         initWithTarget:controller action:@selector(chrome_handleTabSwipe:)];
@@ -114,8 +142,10 @@ static void ChromeInstallTabSwipe(UITabBarController *controller) {
     right.cancelsTouchesInView = NO;
     right.delaysTouchesBegan = NO;
     right.delaysTouchesEnded = NO;
-    [controller.tabBar addGestureRecognizer:right];
+    right.delegate = coordinator;
+    [controller.view addGestureRecognizer:right];
 
+    objc_setAssociatedObject(controller, ChromeTabSwipeCoordinatorKey, coordinator, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
     objc_setAssociatedObject(controller, ChromeTabSwipeRecognizerKey, @[left, right], OBJC_ASSOCIATION_RETAIN_NONATOMIC);
 }
 
