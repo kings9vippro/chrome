@@ -45,3 +45,17 @@ Core files has been added under `vendor/vitrine-glass/`, pinned to
 attribution and integration notes. It is not yet wired into a Chrome target; the remaining
 Vitrine-specific dependency closure and app call sites still need porting. No build result
 is claimed from this import.
+
+
+## Chrome-owned UIKit glass component — 2027-01-01
+
+An independent public-UIKit component is now available at `Sources/ChromeGlass/`:
+`ChromeGlassView.h/.m` and its README. It uses `UIVisualEffectView` with system
+material blur, switches to an opaque dynamic-color surface when Reduce Transparency
+is enabled, and exposes a content view for host controls. It does not use Spotify
+runtime classes or Logos hooks. This is a portable material surface, not a claim to
+reproduce the iOS 26 `UIGlassEffect` API. It has not yet been compiled with an iOS SDK.
+
+To integrate, add both `ChromeGlassView.m` and `ChromeGlassView.h` to the intended
+Xcode app target, then build on macOS with Xcode. The repository still has no app target,
+so no project-level build can be run from this repo yet.
