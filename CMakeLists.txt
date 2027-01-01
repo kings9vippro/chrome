@@ -9,6 +9,7 @@ add_library(ChromeCore STATIC
     Sources/ChromeCore/AutoMix/ChromeAutoMixPlanner.cpp
     Sources/ChromeCore/Audio/ChromeAudioDiagnostics.cpp
     Sources/ChromeCore/Audio/ChromeCrossfeedProcessor.cpp
+    Sources/ChromeCore/Audio/ChromeTransitionEnvelope.cpp
     Sources/ChromeCore/Audio/ChromeBS2B.c
 )
 target_include_directories(ChromeCore PUBLIC Sources/ChromeCore vendor/audio-dsp/bs2b/src vendor/audio-dsp/linear vendor/audio-dsp/stretch)
