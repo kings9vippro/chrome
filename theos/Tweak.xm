@@ -3,10 +3,14 @@
 #import "ChromeTabBarStyler.h"
 #import "ChromeTabGlyphView.h"
 #import "ChromeBuildIdentity.h"
+#import "../Sources/ChromeCore/Audio/ChromeAudioSessionMonitor.hpp"
 
 %ctor {
     @autoreleasepool {
         NSLog(@"[%@] %@ — %@", CHROME_PRODUCT_NAME, CHROME_DEVELOPER_CREDIT, CHROME_BUILD_CHANNEL);
+        dispatch_async(dispatch_get_main_queue(), ^{
+            chrome::audio::startAudioSessionMonitoring();
+        });
     }
 }
 
