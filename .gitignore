@@ -20,3 +20,9 @@ CTestTestfile.cmake
 *.cer
 *.pem
 *.key
+
+# Local IPA build outputs and toolchain
+out/
+.theos/
+theos/packages/
+ipa/*.ipa
