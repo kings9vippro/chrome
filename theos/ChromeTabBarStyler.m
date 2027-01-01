@@ -5,6 +5,8 @@
 
 static const void *ChromeSnowControllerKey = &ChromeSnowControllerKey;
 static const void *ChromeLastSelectedItemKey = &ChromeLastSelectedItemKey;
+static const void *ChromeSelectionLayerKey = &ChromeSelectionLayerKey;
+static const void *ChromeShadowLayerKey = &ChromeShadowLayerKey;
 
 static UIImage *ChromeCreateSnowflakeImage(void) {
     static UIImage *image;
@@ -126,6 +128,8 @@ static NSArray<CAEmitterCell *> *ChromeBuildSnowCells(void) {
 @property (nonatomic, weak) UITabBar *tabBar;
 @property (nonatomic, strong) CAEmitterLayer *snowLayer;
 @property (nonatomic, strong) CAShapeLayer *snowCapLayer;
+@property (nonatomic, strong) CAShapeLayer *selectionLayer;
+@property (nonatomic, strong) CALayer *shadowLayer;
 - (instancetype)initWithTabBar:(UITabBar *)tabBar;
 - (void)layout;
 - (void)updateEnvironment;
@@ -138,6 +142,16 @@ static NSArray<CAEmitterCell *> *ChromeBuildSnowCells(void) {
     if (!self) return nil;
 
     _tabBar = tabBar;
+
+    _selectionLayer = [CAShapeLayer layer];
+    _selectionLayer.name = @"Chrome.Winter.SelectedTabCapsule";
+    _selectionLayer.fillColor = [UIColor colorWithWhite:1.0 alpha:0.13].CGColor;
+    _selectionLayer.strokeColor = [UIColor colorWithWhite:1.0 alpha:0.10].CGColor;
+    _selectionLayer.lineWidth = 0.7;
+    [tabBar.layer insertSublayer:_selectionLayer atIndex:0];
+
+    _shadowLayer = [CALayer layer];
+    _shadowLayer.name = @"Chrome.Winter.FloatingPillShadow";
 
     _snowCapLayer = [CAShapeLayer layer];
     _snowCapLayer.name = @"Chrome.Winter.SnowCap";
@@ -179,6 +193,36 @@ static NSArray<CAEmitterCell *> *ChromeBuildSnowCells(void) {
     if (!tabBar) return;
 
     CGRect bounds = tabBar.bounds;
+
+    CALayer *hostLayer = tabBar.layer.superlayer;
+    if (hostLayer && self.shadowLayer.superlayer != hostLayer) {
+        [self.shadowLayer removeFromSuperlayer];
+        [hostLayer insertSublayer:self.shadowLayer below:tabBar.layer];
+    }
+    self.shadowLayer.frame = tabBar.frame;
+    self.shadowLayer.cornerRadius = CGRectGetHeight(bounds) * 0.5;
+    self.shadowLayer.shadowColor = [UIColor colorWithRed:0.0 green:0.02 blue:0.08 alpha:1.0].CGColor;
+    self.shadowLayer.shadowOpacity = 0.38;
+    self.shadowLayer.shadowRadius = 18.0;
+    self.shadowLayer.shadowOffset = CGSizeMake(0.0, 8.0);
+    self.shadowLayer.shadowPath = [UIBezierPath bezierPathWithRoundedRect:self.shadowLayer.bounds cornerRadius:self.shadowLayer.cornerRadius].CGPath;
+
+    NSUInteger itemCount = tabBar.items.count;
+    NSUInteger selectedIndex = tabBar.selectedItem ? [tabBar.items indexOfObjectIdenticalTo:tabBar.selectedItem] : NSNotFound;
+    if (itemCount > 0 && selectedIndex != NSNotFound) {
+        CGFloat slotWidth = CGRectGetWidth(bounds) / (CGFloat)itemCount;
+        CGFloat capsuleWidth = MAX(42.0, slotWidth - 10.0);
+        CGFloat capsuleHeight = 48.0;
+        CGRect capsuleFrame = CGRectMake(
+            slotWidth * (CGFloat)selectedIndex + (slotWidth - capsuleWidth) * 0.5,
+            (CGRectGetHeight(bounds) - capsuleHeight) * 0.5,
+            capsuleWidth,
+            capsuleHeight
+        );
+        self.selectionLayer.frame = capsuleFrame;
+        self.selectionLayer.path = [UIBezierPath bezierPathWithRoundedRect:self.selectionLayer.bounds cornerRadius:capsuleHeight * 0.5].CGPath;
+    }
+
     self.snowCapLayer.frame = bounds;
     self.snowLayer.frame = bounds;
     self.snowLayer.emitterPosition = CGPointMake(CGRectGetMidX(bounds), -1.0);
@@ -281,7 +325,8 @@ static NSArray<CAEmitterCell *> *ChromeBuildSnowCells(void) {
     tabBar.tintColor = active;
     tabBar.unselectedItemTintColor = inactive;
     tabBar.translucent = YES;
-    tabBar.layer.cornerRadius = 20.0;
+    tabBar.backgroundColor = UIColor.clearColor;
+    tabBar.layer.cornerRadius = CGRectGetHeight(tabBar.bounds) * 0.5;
     tabBar.layer.cornerCurve = kCACornerCurveContinuous;
     tabBar.layer.masksToBounds = YES;
     tabBar.clipsToBounds = YES;
