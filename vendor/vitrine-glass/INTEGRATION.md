@@ -31,3 +31,16 @@ version until it has been built and tested there.
 These files are copied from the upstream revision above. Preserve GPL-3.0 terms and
 this attribution when modifying or redistributing them. The import contains no
 RipChroma binary, signing certificate, provisioning profile, private key, or credential.
+
+
+## Dependency closure pass — 2027-01-01
+The first import omitted two direct dependencies referenced by the selected Kit sources:
+- `Sources/Redesigned/Kit/SGRChips.h/.m`
+- `Sources/Redesigned/Kit/SGRPass.h/.m`
+
+They have now been imported from the same pinned Vitrine revision. This closes those
+four missing local include references in the selected Glass/Repaint subset. It does
+**not** establish a complete standalone build: the code still depends on the wider
+Vitrine Core/runtime, app-specific view classes and Logos hook context. In particular,
+`SGRRepaint.x` contains app-specific paint hooks and must not be compiled into a Chrome
+target unchanged. A target-specific adapter and an actual iOS SDK build remain required.
