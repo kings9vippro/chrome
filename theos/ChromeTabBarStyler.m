@@ -5,15 +5,22 @@
 + (void)applyToTabBar:(UITabBar *)tabBar {
     if (!tabBar || !NSThread.isMainThread) return;
 
-    UITabBarAppearance *appearance = [UITabBarAppearance new];
-    [appearance configureWithTransparentBackground];
-    appearance.backgroundEffect = [UIBlurEffect effectWithStyle:UIBlurEffectStyleSystemThinMaterial];
-    appearance.backgroundColor = [UIColor colorWithDynamicProvider:^UIColor *(UITraitCollection *traits) {
-        return traits.userInterfaceStyle == UIUserInterfaceStyleDark
-            ? [UIColor colorWithWhite:0.08 alpha:0.58]
-            : [UIColor colorWithWhite:1.0 alpha:0.68];
-    }];
-    appearance.shadowColor = UIColor.clearColor;
+    static UITabBarAppearance *appearance;
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{
+        appearance = [UITabBarAppearance new];
+        [appearance configureWithTransparentBackground];
+        appearance.backgroundEffect = [UIBlurEffect effectWithStyle:UIBlurEffectStyleSystemThinMaterial];
+        appearance.backgroundColor = [UIColor colorWithDynamicProvider:^UIColor *(UITraitCollection *traits) {
+            if (UIAccessibilityIsReduceTransparencyEnabled()) {
+                return traits.userInterfaceStyle == UIUserInterfaceStyleDark ? UIColor.blackColor : UIColor.systemBackgroundColor;
+            }
+            return traits.userInterfaceStyle == UIUserInterfaceStyleDark
+                ? [UIColor colorWithWhite:0.08 alpha:0.88]
+                : [UIColor colorWithWhite:1.0 alpha:0.90];
+        }];
+        appearance.shadowColor = UIColor.clearColor;
+    });
 
     UIColor *active = [UIColor colorWithDynamicProvider:^UIColor *(UITraitCollection *traits) {
         return traits.userInterfaceStyle == UIUserInterfaceStyleDark
@@ -42,7 +49,6 @@
     tabBar.layer.cornerCurve = kCACornerCurveContinuous;
     tabBar.layer.masksToBounds = YES;
     tabBar.clipsToBounds = YES;
-    tabBar.accessibilityTraits |= UIAccessibilityTraitAllowsDirectInteraction;
 }
 
 @end
