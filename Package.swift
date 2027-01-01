@@ -30,10 +30,11 @@ let package = Package(
             publicHeadersPath: ".",
             linkerSettings: [.linkedFramework("Foundation")]
         ),
-        .testTarget(
+        .executableTarget(
             name: "ChromeCoreTests",
             dependencies: ["ChromeCore"],
             path: "Tests/ChromeCoreTests",
+            cxxSettings: [.headerSearchPath("../../Sources/ChromeCore")]
         )
     ],
     cxxLanguageStandard: .cxx17
