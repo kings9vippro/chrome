@@ -38,6 +38,12 @@ for item in cmake_sources:
     if not (ROOT / item).is_file():
         errors.append(f"Missing CMake source: {item}")
 
+package = read("Package.swift")
+if '"Audio/ChromeAudioSessionMonitor.mm"' not in package:
+    errors.append("Portable Swift package must exclude the iOS Objective-C++ audio session monitor.")
+if "ChromeAudioSessionMonitor.mm" in package and '"Audio/ChromeAudioSessionMonitor.mm"' not in package:
+    errors.append("iOS audio session monitor must not be compiled into the portable Swift package.")
+
 for required in (
     "Sources/ChromeCore/Audio/ChromeTransitionEnvelope.cpp",
     "Sources/ChromeCore/Audio/ChromeCrossfeedProcessor.cpp",
@@ -102,4 +108,4 @@ if errors:
     sys.exit(1)
 
 print("Chrome static repository checks passed.")
-print("Verified Theos/CMake source registration, arm64/arm64e rootless settings, identity, navigation, capsule and core audio regression coverage.")
+print("Verified Theos/CMake source registration, portable package exclusions, arm64/arm64e rootless settings, identity, navigation, capsule and core audio regression coverage.")
