@@ -76,6 +76,21 @@ if "ChromeObserveGlassAccessibility" not in playlist_adapter:
 if "UIAccessibilityReduceTransparencyStatusDidChangeNotification" not in playlist_adapter:
     errors.append("Playlist glass controls do not register the Reduce Transparency notification.")
 
+audio_monitor = read("Sources/ChromeCore/Audio/ChromeAudioSessionMonitor.mm")
+audio_monitor_header = read("Sources/ChromeCore/Audio/ChromeAudioSessionMonitor.hpp")
+theos_makefile = read("theos/Makefile")
+tweak_entry = read("theos/Tweak.xm")
+if "AVAudioSessionRouteChangeNotification" not in audio_monitor:
+    errors.append("Passive AVAudioSession route monitoring is missing.")
+if "AVAudioSessionMediaServicesWereResetNotification" not in audio_monitor:
+    errors.append("Audio media-services reset monitoring is missing.")
+if "OutputLatencySample" not in audio_monitor or "outputLatency" not in audio_monitor:
+    errors.append("Audio output-latency sampling is missing.")
+if "ChromeAudioSessionMonitor.mm" not in theos_makefile or "AVFAudio" not in theos_makefile:
+    errors.append("Theos target does not compile/link the audio session monitor.")
+if "startAudioSessionMonitoring" not in tweak_entry or "startAudioSessionMonitoring" not in audio_monitor_header:
+    errors.append("Spotify runtime does not start passive audio session monitoring.")
+
 tests = read("Tests/ChromeCoreTests/ChromeCoreTests.cpp")
 for symbol in ("TransitionEnvelope::gains", "AutoMixPlanner::makePlan", "CrossfeedProcessor", "AudioDiagnostics"):
     if symbol not in tests:
