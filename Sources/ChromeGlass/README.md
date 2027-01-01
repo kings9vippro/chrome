@@ -1,24 +1,47 @@
 # ChromeGlass
 
-A Chrome-owned, reusable UIKit material surface.
+Chrome-owned UIKit glass components, independent of Spotify's private view classes and runtime hooks.
 
-## API
+## Components
 
-`ChromeGlassView` exposes a `contentView` for child controls, a continuous
-corner radius, and a prominent material option. It uses public UIKit APIs only:
-`UIVisualEffectView`, `UIBlurEffect`, dynamic colors, and the system
-Reduce Transparency accessibility setting.
+- `ChromeGlassView`: reusable material surface with a child `contentView`.
+- `ChromeGlassButton`: `UIControl` button backed by `ChromeGlassView`; emits `UIControlEventTouchUpInside`, supports enabled/prominent states, Dynamic Type, and Reduce Motion.
+- `ChromeGlassPillView`: compact capsule surface for short labels, filters, and status text.
 
-## Accessibility and appearance
+## Example
 
-- Reduce Transparency switches to an opaque surface rather than relying on blur.
-- The opaque surface adapts to light and dark appearance.
-- The view refreshes its material when the color appearance changes.
-- The component does not install runtime hooks, modify another app's classes,
-  or depend on Spotify-specific view names.
+```objc
+#import "ChromeGlassButton.h"
+#import "ChromeGlassPillView.h"
 
-## Integration status
+ChromeGlassButton *action = [[ChromeGlassButton alloc]
+    initWithTitle:@"Play" cornerRadius:18.0];
+[action addTarget:self
+           action:@selector(playTapped:)
+ forControlEvents:UIControlEventTouchUpInside];
 
-This is an independent UIKit source component, not yet attached to an Xcode
-project or Theos target. It has not been compiled against an iOS SDK or tested
-on a device. Add both source files to the intended app target before using it.
+ChromeGlassPillView *status = [[ChromeGlassPillView alloc] initWithText:@"LIVE"];
+status.prominent = NO;
+status.translatesAutoresizingMaskIntoConstraints = NO;
+action.translatesAutoresizingMaskIntoConstraints = NO;
+
+[container addSubview:action];
+[container addSubview:status];
+[NSLayoutConstraint activateConstraints:@[
+    [action.centerXAnchor constraintEqualToAnchor:container.centerXAnchor],
+    [action.centerYAnchor constraintEqualToAnchor:container.centerYAnchor],
+    [status.topAnchor constraintEqualToAnchor:action.bottomAnchor constant:12.0],
+    [status.centerXAnchor constraintEqualToAnchor:action.centerXAnchor]
+]];
+```
+
+## Accessibility and behavior
+
+- Uses public UIKit APIs only; no Logos hooks, method swizzling, or host-app class names.
+- Uses system material blur when Reduce Transparency is off and an opaque dynamic surface when it is on.
+- Button press animation is skipped when Reduce Motion is enabled.
+- Call `refreshMaterial` after an accessibility setting change if the host does not recreate the view.
+
+## Build status
+
+These files are source additions only. The repository currently has no Xcode project/workspace or Theos target, so compilation and device validation have not yet been performed. Add all three implementation files to the eventual app/tweak target.
