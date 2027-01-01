@@ -1,8 +1,12 @@
-#import <AVFAudio/AVAudioSession.h>
+#import <TargetConditionals.h>
 #import <Foundation/Foundation.h>
 
 #include <cmath>
 #include "ChromeAudioSessionMonitor.hpp"
+
+#if TARGET_OS_IOS
+#import <AVFAudio/AVAudioSession.h>
+#endif
 
 namespace chrome::audio {
 namespace {
@@ -10,6 +14,7 @@ AudioDiagnostics gAudioSessionDiagnostics;
 }
 
 void startAudioSessionMonitoring() {
+#if TARGET_OS_IOS
     static dispatch_once_t onceToken;
     dispatch_once(&onceToken, ^{
         NSNotificationCenter *center = NSNotificationCenter.defaultCenter;
@@ -33,6 +38,7 @@ void startAudioSessionMonitoring() {
             gAudioSessionDiagnostics.record(DiagnosticEvent::RouteChanged);
         }];
     });
+#endif
 }
 
 DiagnosticSnapshot audioSessionDiagnosticSnapshot() noexcept {
