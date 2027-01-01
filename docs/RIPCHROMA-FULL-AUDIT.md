@@ -72,4 +72,4 @@ The safe boundary is the existing Spotify-native download functionality, plus in
 - Vitrine source license: GPL-3.0; preserve the upstream license and notices when redistributing permitted source.
 - No RipChroma binary is copied into Chrome.
 - No source-identical C++/Rust reconstruction is claimed.
-- No successful Theos build, IPA artifact, install, or Spotify 9.2.8 runtime test is claimed until verified by logs and device testing.
+- The active Theos rootless arm64/arm64e package build passed in GitHub Actions run 53139912127 for commit b62b948e5e9dcb5a1b0a04f3df144c3a8a4f396bb015ab63a23ac7519526c080. The manual IPA workflow, installation and Spotify 9.2.8 runtime test remain unverified.
