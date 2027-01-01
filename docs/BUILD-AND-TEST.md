@@ -29,4 +29,4 @@ The supplied RipChroma IPA contains seven compiled dylibs and no original source
 
 ## Validation status
 
-The source and workflow files are committed, but the new GitHub Actions IPA workflow has not yet been run with a supplied IPA URL. No successful IPA build, signing, install, or Spotify 9.2.8 runtime test is claimed. A successful workflow run and device validation remain the release gates.
+The core CMake build/tests and Swift package checks passed in run 53139912015. The Theos rootless arm64/arm64e package build passed in run 53139912127. The manual GitHub Actions IPA workflow has not yet been run with a supplied IPA URL. No successful IPA build, signing, install, or Spotify 9.2.8 runtime test is claimed. A successful IPA workflow run and device validation remain release gates.
