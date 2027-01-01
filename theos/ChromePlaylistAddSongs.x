@@ -1,0 +1,73 @@
+// Chrome's small visual adapter for Spotify's native Add songs flow.
+// The tap target and Spotify's native playlist mutation remain untouched.
+#import <UIKit/UIKit.h>
+#import <objc/runtime.h>
+
+static const void *ChromePlaylistAddGlassKey = &ChromePlaylistAddGlassKey;
+static const void *ChromePlaylistSearchGlassKey = &ChromePlaylistSearchGlassKey;
+
+static void ChromeStylePlaylistAddButton(UIView *row) {
+    if (!row.window) return;
+    for (UIView *holder in row.subviews) {
+        if (fabs(holder.bounds.size.width - 48.0) > 2.0 ||
+            fabs(holder.bounds.size.height - 48.0) > 2.0) continue;
+        for (UIView *box in holder.subviews) {
+            if (![box isMemberOfClass:UIView.class]) continue;
+            if (fabs(box.bounds.size.width - 48.0) > 2.0 ||
+                fabs(box.bounds.size.height - 48.0) > 2.0) continue;
+            if (objc_getAssociatedObject(box, ChromePlaylistAddGlassKey)) return;
+
+            box.backgroundColor = UIColor.clearColor;
+            box.layer.cornerRadius = 13.0;
+            box.layer.cornerCurve = kCACornerCurveContinuous;
+            box.layer.borderWidth = 0.7;
+            box.layer.borderColor = [UIColor colorWithWhite:1.0 alpha:0.18].CGColor;
+            box.layer.shadowColor = [UIColor colorWithRed:0.55 green:0.82 blue:1.0 alpha:1.0].CGColor;
+            box.layer.shadowOpacity = 0.16;
+            box.layer.shadowRadius = 8.0;
+            box.layer.shadowOffset = CGSizeMake(0, 3);
+            UIVisualEffectView *glass = [[UIVisualEffectView alloc] initWithEffect:
+                [UIBlurEffect effectWithStyle:UIBlurEffectStyleSystemThinMaterial]];
+            glass.frame = box.bounds;
+            glass.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+            glass.userInteractionEnabled = NO;
+            glass.layer.cornerRadius = 13.0;
+            glass.layer.cornerCurve = kCACornerCurveContinuous;
+            glass.clipsToBounds = YES;
+            [box insertSubview:glass atIndex:0];
+            objc_setAssociatedObject(box, ChromePlaylistAddGlassKey, glass, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+            return;
+        }
+    }
+}
+
+static void ChromeStyleAddSongsSearchBar(UIView *bar) {
+    if (!bar.window || objc_getAssociatedObject(bar, ChromePlaylistSearchGlassKey)) return;
+    bar.backgroundColor = UIColor.clearColor;
+    bar.layer.cornerRadius = CGRectGetHeight(bar.bounds) * 0.5;
+    bar.layer.cornerCurve = kCACornerCurveContinuous;
+    bar.clipsToBounds = YES;
+    UIVisualEffectView *glass = [[UIVisualEffectView alloc] initWithEffect:
+        [UIBlurEffect effectWithStyle:UIBlurEffectStyleSystemThinMaterial]];
+    glass.frame = bar.bounds;
+    glass.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+    glass.userInteractionEnabled = NO;
+    glass.layer.cornerRadius = CGRectGetHeight(bar.bounds) * 0.5;
+    glass.clipsToBounds = YES;
+    [bar insertSubview:glass atIndex:0];
+    objc_setAssociatedObject(bar, ChromePlaylistSearchGlassKey, glass, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+}
+
+%hook UIView
+- (void)layoutSubviews {
+    %orig;
+    NSString *identifier = self.accessibilityIdentifier;
+    if ([identifier isEqualToString:@"PlaylistCuration.AddButton"] ||
+        ([identifier isEqualToString:@"Components.UI.AddMediaRow"] &&
+         [self.accessibilityLabel isEqualToString:@"Add songs"])) {
+        ChromeStylePlaylistAddButton(self);
+    } else if ([identifier isEqualToString:@"AssistedCuration.SearchBar"]) {
+        ChromeStyleAddSongsSearchBar(self);
+    }
+}
+%end
