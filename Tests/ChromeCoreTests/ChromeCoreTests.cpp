@@ -1,11 +1,14 @@
 #include "AutoMix/ChromeAutoMixPlanner.hpp"
 #include "Audio/ChromeAudioDiagnostics.hpp"
 #include "Runtime/ChromeFeatureRegistry.hpp"
+
 #include <cassert>
 #include <cmath>
+#include <limits>
 
 int main() {
     using namespace chrome::audio;
+
     TrackTiming outgoing{240.0, 120.0, 0.0, 220.0, 0.0, 0.6};
     TrackTiming incoming{210.0, 120.0, 0.0, 0.0, 5.0, 0.7};
     const auto plan = AutoMixPlanner::makePlan(outgoing, incoming);
@@ -13,11 +16,37 @@ int main() {
     assert(plan.durationSeconds >= 4.0 && plan.durationSeconds <= 12.0);
     assert(plan.outgoingStartSeconds >= 0.0);
     assert(plan.outgoingStartSeconds + plan.durationSeconds <= outgoing.durationSeconds + 1e-6);
+    assert(plan.incomingStartSeconds >= 0.0);
+    assert(plan.incomingStartSeconds + plan.durationSeconds <= incoming.durationSeconds + 1e-6);
     assert(std::abs(plan.incomingStartSeconds - 5.0) < 1e-6);
 
     TrackTiming invalid = incoming;
     invalid.durationSeconds = 0.0;
     assert(!AutoMixPlanner::makePlan(outgoing, invalid).valid);
+
+    // A cue near the end must never produce a fade extending past the track.
+    TrackTiming shortOutro = outgoing;
+    shortOutro.outroStartSeconds = 239.0;
+    const auto shortPlan = AutoMixPlanner::makePlan(shortOutro, incoming);
+    assert(shortPlan.valid);
+    assert(shortPlan.durationSeconds <= 1.0 + 1e-6);
+    assert(shortPlan.outgoingStartSeconds + shortPlan.durationSeconds <= shortOutro.durationSeconds + 1e-6);
+
+    // The incoming intro cue also limits the available transition window.
+    TrackTiming shortIncoming = incoming;
+    shortIncoming.durationSeconds = 8.0;
+    shortIncoming.introEndSeconds = 7.0;
+    const auto incomingLimited = AutoMixPlanner::makePlan(outgoing, shortIncoming);
+    assert(incomingLimited.valid);
+    assert(incomingLimited.durationSeconds <= 1.0 + 1e-6);
+    assert(incomingLimited.incomingStartSeconds + incomingLimited.durationSeconds <= shortIncoming.durationSeconds + 1e-6);
+
+    TrackTiming badOffset = outgoing;
+    badOffset.beatOffsetSeconds = std::numeric_limits<double>::quiet_NaN();
+    const auto finitePlan = AutoMixPlanner::makePlan(badOffset, incoming);
+    assert(finitePlan.valid);
+    assert(std::isfinite(finitePlan.outgoingStartSeconds));
+    assert(std::isfinite(finitePlan.energyDelta));
 
     AudioDiagnostics diagnostics;
     diagnostics.record(DiagnosticEvent::PlaybackStarted);
