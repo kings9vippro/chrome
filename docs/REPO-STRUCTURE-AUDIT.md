@@ -4,10 +4,9 @@ Updated: 2027-01-01
 
 ## Scope inspected
 
-Inspected the complete recursive Git tree of `kings9vippro/chrome` at the `main` branch. GitHub reported 16 tree entries and `truncated=false`.
+Inspected the complete recursive Git tree of `kings9vippro/chrome` at `main`. GitHub reported 16 entries and `truncated=false`.
 
-The tracked entries are:
-
+Tracked files:
 - `LICENSE`
 - `README.md`
 - `docs/AI-HUB-IMPLEMENTATION.md`
@@ -22,38 +21,31 @@ The tracked entries are:
 - `patches/0001-chrome-developer-credit.patch`
 - `upstream/README.md`
 
-There are 16 tree entries including the `docs`, `patches` and `upstream` directories. No application source files are present in this repository tree.
+The remaining three entries are the `docs`, `patches` and `upstream` directories.
 
 ## Buildability findings
 
-No `.xcodeproj`, `.xcworkspace`, `Package.swift`, `project.yml`, Theos `Makefile`, Objective-C/Swift source tree, asset catalog, app target, or GitHub Actions workflow was found in CHROME.
+No `.xcodeproj`, `.xcworkspace`, `Package.swift`, `project.yml`, Theos `Makefile`, Objective-C/Swift source tree, asset catalog, app target or GitHub Actions workflow was found in CHROME.
 
 Therefore:
-
 - Xcode cannot open/build CHROME as an application from this repository as it currently exists.
-- There is no CHROME UI in this repository to render, screenshot or inspect in the iOS Simulator.
-- The existing patch targets a file in the separate Vitrine upstream repository; it is not a self-contained CHROME implementation.
-- A real build requires materializing the pinned Vitrine source, applying reviewed changes there, providing the correct local Spotify input, and using a supported macOS/Xcode/Theos environment.
+- There is no CHROME UI here to render, screenshot or inspect in the iOS Simulator.
+- The patch targets files in the separate Vitrine upstream repository; it is not a self-contained CHROME implementation.
+- A real build requires the pinned Vitrine source, the correct local Spotify input and a supported macOS/Xcode/Theos environment.
 
 ## Upstream implementation status
 
 Vitrine `main` is pinned at `18b0f82b35febab571b759fdc3b224884b145772`.
 
-The AI & Listening work is in draft PRs:
-
-- [Vitrine PR #10](https://github.com/kings9vippro/vitrine/pull/10): initial unified AI & Listening navigation.
-- [Vitrine PR #11](https://github.com/kings9vippro/vitrine/pull/11): Lyrics summary, duplicate API keys navigation and 13-language localization.
-- [Vitrine PR #12](https://github.com/kings9vippro/vitrine/pull/12): developer credit in About and 13-language localization.
-
-These changes are not merged into Vitrine `main`. No Theos build, full static check suite, CI success or device test is claimed.
+The combined source change is in [Vitrine PR #13](https://github.com/kings9vippro/vitrine/pull/13), currently draft and unmerged. Earlier PRs #10, #11 and #12 were closed as superseded; no change has been merged to Vitrine `main`.
 
 ## Recommended release gates
 
-1. Materialize the exact upstream source revision and verify its license/submodule provenance.
+1. Materialize the exact upstream source revision and verify license/submodule provenance.
 2. Apply one narrowly scoped change at a time.
-3. Run `make check` and the upstream CI/Theos build on macOS.
+3. Run `make check` and the upstream Theos build on macOS.
 4. Inspect the produced package and all architectures/dependencies.
 5. Test the actual target Spotify version on real devices and supported iOS versions.
-6. Only then merge the corresponding PR to upstream `main` and update CHROME's pinned source revision.
+6. Only then merge the reviewed PR to upstream `main` and update CHROME's pinned source revision.
 
 Do not copy the upstream repository wholesale into CHROME or claim Xcode compatibility until a reproducible project/build target exists.
