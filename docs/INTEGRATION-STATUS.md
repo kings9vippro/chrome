@@ -7,7 +7,7 @@ Updated: 2027-01-01
 - The repository contains a rootless Theos tweak target under `theos/`, filtered to Spotify bundle ID `com.spotify.client`.
 - Content-area left/right tab swipes now avoid touches inside the tab bar and horizontally scrollable scroll views.
 - The winter selected-tab capsule has one spring-position animator; the redundant UIKit image-view animation was removed.
-- Static source validation and a dedicated arm64/arm64e Theos build workflow were added; recent Actions runs are cancelled and do not prove a build.
+- Static source validation and a dedicated arm64/arm64e Theos build workflow are active. Theos build run 53135110311 passed for source commit 8eb054e4d942f04017050c88e7acc2d32126a240147ad3e1e742af6c5651da33, including ChromeTransitionEnvelope compilation.
 - Package metadata and tweak startup identity credit `Anh Khôi` as developer.
 - Theos configuration targets `arm64` and `arm64e`, iOS 16.1+, with `-O2` for Objective-C/Logos and C++.
 - Chrome-owned UIKit components are under `Sources/ChromeGlass/`.
@@ -20,13 +20,13 @@ Updated: 2027-01-01
 ## Not yet verified
 
 - The GitHub Actions IPA workflow has not been run with an input IPA URL.
-- No successful Theos compile/package or final IPA artifact has been verified in this session.
+- A successful rootless arm64/arm64e Theos .deb package is verified for source commit 8eb054e4d942f04017050c88e7acc2d32126a240147ad3e1e742af6c5651da33. The newer CI-only SHA-256 checkout correction is separate; final IPA remains unbuilt.
 - Spotify 9.2.8 runtime classes, selectors and tab hierarchy have not been validated on-device.
 - The exact Vitrine playlist source dependency closure has not been integrated into the current Theos target.
 - Pixie NativeDownloads is not integrated: its 363-file source tree includes protected offline-cache/key extraction, AES media decoding and entitlement/offline-flag hooks. See `docs/RIPCHROMA-FULL-AUDIT.md` for the boundary and complete available RipChroma inventory.
 - No replacement Download Center or custom downloader is claimed; Spotify's native download flow remains the supported offline path.
 - Signing, installation, login, playback, playlist mutation, offline behavior, accessibility, performance and crash behavior require device testing.
-- arm64e is configured but no arm64e device build or runtime test has been confirmed.
+- arm64e is included in the universal Theos package build; runtime testing on an arm64e device has not been confirmed.
 
 ## Release gate
 
