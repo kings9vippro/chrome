@@ -1,31 +1,45 @@
-# Neon Glass Spotify Tab Bar
+# Winter Snow Glass Spotify Tab Bar
 
-## Design direction
+## Accepted visual direction
 
-A floating, thin-material navigation capsule with a restrained cyan → violet → magenta neon outline. The outline is a real gradient stroke with a soft external glow; it is not a solid neon fill. The selected tab receives a short spring scale response and a cyan halo. Inactive tabs remain quiet so the active destination is obvious.
+The previous neon-gradient outline is rejected and removed. The navigation is now a Christmas / winter treatment rather than a perimeter LED:
+- A dark, cool frosted-glass surface with no neon border, no animated perimeter stroke, and no LED sweep.
+- A very thin, irregular snow accumulation along the top edge, with soft white frost shading.
+- Three restrained particle families: small six-armed snow crystals, tiny powder flakes, and occasional faint ice glints.
+- Snow is emitted from a narrow line just above the tab bar and falls slowly with varied scale, speed, spin, and lateral drift. It stays clipped to the rounded tab surface.
+- Selected tab feedback is a short, subtle spring scale response; the icon remains legible and there is no glowing neon halo.
 
-Editable Figma concept: https://www.figma.com/design/wxcPXOH8xqwERcL77HvR3k
+## Native implementation
 
-## Implementation decisions
+Source: `theos/ChromeTabBarStyler.m`
 
-- Keep Spotify's existing tab controller, tab item ordering, and navigation actions. This pass styles the existing UIKit UITabBar; it does not replace Spotify navigation.
-- Use UITabBarAppearance and UIBlurEffectStyleSystemThinMaterial for the glass surface, with a solid dynamic-color fallback when Reduce Transparency is enabled.
-- Draw the neon outline using CAGradientLayer masked by a rounded CAShapeLayer; keep the glow outside the tab bar by not clipping the tab bar layer.
-- Detect a changed selectedItem and animate only the icon nearest the selected item's slot with a restrained spring scale. Respect Reduce Motion.
-- Recompute the outline path from current bounds to support rotation and size changes.
+- Uses Core Animation `CAEmitterLayer` and `CAEmitterCell`, not a per-frame UIKit timer or a custom CPU particle loop.
+- Snowflake and powder images are drawn once and cached as small `CGImage` assets.
+- The emitter is confined to the tab bar bounds and uses low birth rates and modest lifetimes to keep particle counts restrained.
+- The top snow cap is a static `CAShapeLayer` path recalculated when the tab bar lays out.
+- The host's existing `UITabBar`, tab items, selection, and navigation behavior are preserved.
+- The snow emitter stops when the app is inactive, Reduce Motion is enabled, or Low Power Mode is active. Power-state notifications are marshalled back to the main thread before touching Core Animation.
+- Dynamic colors support light and dark appearance. Reduce Transparency gets a solid background fallback.
 
-## Research references
+## Research and engineering references
 
-- Apple, https://developer.apple.com/documentation/quartzcore/cagradientlayer: gradient colors, locations, and animatable endpoints.
-- Apple, https://developer.apple.com/documentation/technologyoverviews/adopting-liquid-glass: keep navigation as a distinct topmost layer and make tab bars float above content.
-- Apple, https://developer.apple.com/documentation/symbols/bouncesymboleffect: native symbol feedback is available from iOS 17 when using SwiftUI symbols; the tweak uses UIKit view animation to remain compatible with its deployment target.
-- https://github.com/kai7win/animatedglasstabs: reference for per-tab selected icon animation and glass styling; its SwiftUI Liquid Glass implementation targets iOS 26+, so it is not copied directly.
-- https://github.com/TelegramMessenger/Telegram-iOS/blob/release-6.1.2/submodules/Display/Source/TabBarController.swift: reference for keeping selected-index state explicit and updating it on the main queue.
-- https://nemecek.be/blog/144/gradient-borders-in-uikit: reference for UIKit gradient-border construction.
+- Apple Core Animation particle system API: https://developer.apple.com/documentation/quartzcore/caemitterlayer
+- Apple rendering efficiency guidance: https://developer.apple.com/documentation/xcode/improving-your-app-s-rendering-efficiency
+- Apple Reduce Motion accessibility setting: https://developer.apple.com/documentation/uikit/uiaccessibility/isreducemotionenabled
+- Apple Low Power Mode guidance: https://developer.apple.com/library/archive/documentation/Performance/Conceptual/EnergyGuide-iOS/LowPowerMode.html
+- Element X iOS 2026 snow particle implementation and accessibility / Low Power Mode behavior: https://github.com/element-hq/element-x-ios/issues/6451
+- Element X particle cell builder: https://github.com/element-hq/element-x-ios/blob/de931f543aa1b80bf00e5e6ff780af7939d247a0/ElementX/Sources/Other/ParticleEffects/ParticleEmitterBuilder.swift
 
-## Compatibility and limitations
+## Figma
 
-- Intended baseline: iOS 16.1+, matching the current Theos target. Uses UIKit and Core Animation APIs available on that baseline.
-- This hook only applies if the Spotify screen uses UITabBarController / UITabBar. If Spotify's current navigation is a custom view hierarchy, this implementation will not magically replace it; inspect the live hierarchy before adding a custom controller hook.
-- The selected-icon animation finds the image view nearest the selected item's horizontal slot. UIKit does not publish the internal tab icon view as a public API, so this part is best-effort and must be verified on-device against the targeted Spotify build.
-- No IPA was built or signed by this change. A successful source commit does not establish runtime compatibility.
+Updated editable concept:
+https://www.figma.com/design/wxcPXOH8xqwERcL77HvR3k?node-id=1-5
+
+The previous neon gradient stroke and selected glow were removed. The replacement frame is named `Winter Snow Glass Tab Bar`, with a cool glass surface, soft top-edge snow accumulation, and four delicate snow-crystal accents. The Figma design is a static visual concept; runtime particle motion is implemented natively in Core Animation.
+
+## Compatibility and verification limits
+
+- The Theos target remains iOS 16.1+.
+- This hook still styles only Spotify screens backed by UIKit `UITabBarController` / `UITabBar`. If the actual Spotify build uses a custom navigation hierarchy, this hook will not attach until the live hierarchy is inspected and an appropriate adapter is implemented.
+- The emitter configuration is source-implemented but has not yet been confirmed on a running Spotify device. Validate particle density, clipping, safe-area geometry, and icon overlap on the target device.
+- No successful Theos package build or device test is claimed by this change.
