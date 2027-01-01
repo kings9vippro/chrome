@@ -11,6 +11,7 @@ Updated: 2027-01-01
 - Vitrine contains existing AI playlist chat styling, Vitrine DJ, on-device Apple Intelligence integrations, provider-based lyrics translation and listening statistics.
 - Vitrine Diagnostics files inspected earlier are FLEX/view-tree and test-driver tooling, not the GPU/FPS graph shown in the screenshot.
 - Spotify 9.2.8 is not listed in Vitrine's documented supported versions. Compatibility remains unverified.
+- Vitrine's `.github/workflows/checks.yml` is currently disabled manually; PRs have no CI evidence until repository Actions are re-enabled.
 
 ## Not yet done
 
