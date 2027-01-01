@@ -139,9 +139,19 @@
     UIColor *color = selected
         ? [UIColor colorWithRed:0.70 green:0.88 blue:1.0 alpha:1.0]
         : [UIColor colorWithWhite:0.91 alpha:0.82];
-    for (CAShapeLayer *layer in self.strokes) {
+    for (NSUInteger index = 0; index < self.strokes.count; index++) {
+        CAShapeLayer *layer = self.strokes[index];
         layer.strokeColor = color.CGColor;
         layer.lineWidth = selected ? 2.05 : 1.55;
+        if (animated && selected && !UIAccessibilityIsReduceMotionEnabled()) {
+            CABasicAnimation *draw = [CABasicAnimation animationWithKeyPath:@"strokeEnd"];
+            draw.fromValue = @0.68;
+            draw.toValue = @1.0;
+            draw.duration = 0.24;
+            draw.beginTime = CACurrentMediaTime() + (CFTimeInterval)index * 0.018;
+            draw.timingFunction = [CAMediaTimingFunction functionWithControlPoints:0.22 :0.72 :0.28 :1.0];
+            [layer addAnimation:draw forKey:@"Chrome.TabGlyph.Draw"];
+        }
     }
     for (CAShapeLayer *layer in self.fills) layer.fillColor = color.CGColor;
 
