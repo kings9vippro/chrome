@@ -1,0 +1,10 @@
+Vitrine Glass source attribution
+
+The source files in this directory are copied from:
+https://github.com/kings9vippro/vitrine
+Upstream revision: 18b0f82b35febab571b759fdc3b224884b145772
+License: GNU General Public License version 3 (GPL-3.0).
+
+The upstream Vitrine project credits spoti.pw by Vojtěch Škopek as its GPL-3.0
+ancestor. Original source comments and notices are retained in the imported files.
+See the repository-root LICENSE for the GPL-3.0 license text.
