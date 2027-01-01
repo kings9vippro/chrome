@@ -4,7 +4,6 @@
 #import <math.h>
 
 static const void *ChromeSnowControllerKey = &ChromeSnowControllerKey;
-static const void *ChromeLastSelectedItemKey = &ChromeLastSelectedItemKey;
 static const void *ChromeSelectionLayerKey = &ChromeSelectionLayerKey;
 static const void *ChromeShadowLayerKey = &ChromeShadowLayerKey;
 
@@ -293,7 +292,6 @@ static NSArray<CAEmitterCell *> *ChromeBuildSnowCells(void) {
 @end
 
 @interface ChromeTabBarStyler ()
-+ (void)animateSelectionIfNeededForTabBar:(UITabBar *)tabBar;
 @end
 
 @implementation ChromeTabBarStyler
@@ -363,91 +361,7 @@ static NSArray<CAEmitterCell *> *ChromeBuildSnowCells(void) {
     }
     [controller layout];
     [controller updateEnvironment];
-    [self animateSelectionIfNeededForTabBar:tabBar];
 }
 
-+ (void)collectImageViewsInView:(UIView *)view into:(NSMutableArray<UIImageView *> *)result {
-    for (UIView *child in view.subviews) {
-        if ([child isKindOfClass:UIImageView.class] && ((UIImageView *)child).image) {
-            [result addObject:(UIImageView *)child];
-        }
-        [self collectImageViewsInView:child into:result];
-    }
-}
-
-+ (void)animateSelectionIfNeededForTabBar:(UITabBar *)tabBar {
-    UITabBarItem *selected = tabBar.selectedItem;
-    NSArray<UITabBarItem *> *items = tabBar.items;
-    if (!selected || items.count == 0) return;
-
-    UITabBarItem *last = objc_getAssociatedObject(tabBar, ChromeLastSelectedItemKey);
-    if (last == selected) return;
-    objc_setAssociatedObject(tabBar, ChromeLastSelectedItemKey, selected, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
-
-    NSUInteger index = [items indexOfObjectIdenticalTo:selected];
-    if (index == NSNotFound) return;
-
-    ChromeSnowEffectController *controller = objc_getAssociatedObject(tabBar, ChromeSnowControllerKey);
-    CAShapeLayer *capsule = controller.selectionLayer;
-    if (capsule) {
-        CGFloat slotWidth = CGRectGetWidth(tabBar.bounds) / (CGFloat)items.count;
-        CGFloat capsuleWidth = MAX(42.0, slotWidth - 10.0);
-        CGFloat capsuleHeight = 48.0;
-        CGRect targetFrame = CGRectMake(
-            slotWidth * (CGFloat)index + (slotWidth - capsuleWidth) * 0.5,
-            (CGRectGetHeight(tabBar.bounds) - capsuleHeight) * 0.5,
-            capsuleWidth,
-            capsuleHeight
-        );
-        CGRect oldFrame = capsule.frame;
-        capsule.frame = targetFrame;
-        capsule.path = [UIBezierPath bezierPathWithRoundedRect:capsule.bounds cornerRadius:capsuleHeight * 0.5].CGPath;
-        if (!UIAccessibilityIsReduceMotionEnabled() && !CGRectIsEmpty(oldFrame)) {
-            CASpringAnimation *slide = [CASpringAnimation animationWithKeyPath:@"position"];
-            slide.fromValue = [NSValue valueWithCGPoint:CGPointMake(CGRectGetMidX(oldFrame), CGRectGetMidY(oldFrame))];
-            slide.toValue = [NSValue valueWithCGPoint:CGPointMake(CGRectGetMidX(targetFrame), CGRectGetMidY(targetFrame))];
-            slide.damping = 22.0;
-            slide.stiffness = 190.0;
-            slide.mass = 1.0;
-            slide.initialVelocity = 0.0;
-            slide.duration = slide.settlingDuration;
-            [capsule addAnimation:slide forKey:@"Chrome.Winter.CapsuleSlide"];
-        }
-    }
-
-    NSMutableArray<UIImageView *> *icons = [NSMutableArray array];
-    [self collectImageViewsInView:tabBar into:icons];
-    if (icons.count == 0) return;
-
-    CGFloat targetX = CGRectGetWidth(tabBar.bounds) * (((CGFloat)index + 0.5) / (CGFloat)items.count);
-    UIImageView *target = nil;
-    CGFloat bestDistance = CGFLOAT_MAX;
-    for (UIImageView *icon in icons) {
-        CGPoint center = [icon.superview convertPoint:icon.center toView:tabBar];
-        if (center.y < 0.0 || center.y > CGRectGetHeight(tabBar.bounds)) continue;
-        CGFloat distance = fabs(center.x - targetX);
-        if (distance < bestDistance) {
-            bestDistance = distance;
-            target = icon;
-        }
-    }
-    if (!target || bestDistance > CGRectGetWidth(tabBar.bounds) / MAX(2.0, (CGFloat)items.count)) return;
-
-    [target.layer removeAnimationForKey:@"Chrome.Winter.Selection"];
-    if (UIAccessibilityIsReduceMotionEnabled()) {
-        target.transform = CGAffineTransformIdentity;
-        return;
-    }
-
-    target.transform = CGAffineTransformMakeScale(0.84, 0.84);
-    [UIView animateWithDuration:0.32
-                          delay:0.0
-         usingSpringWithDamping:0.56
-          initialSpringVelocity:0.65
-                        options:UIViewAnimationOptionBeginFromCurrentState | UIViewAnimationOptionAllowUserInteraction
-                     animations:^{
-        target.transform = CGAffineTransformIdentity;
-    } completion:nil];
-}
 
 @end
