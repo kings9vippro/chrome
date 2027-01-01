@@ -55,14 +55,6 @@ AutoMixPlan AutoMixPlanner::makePlan(
         incoming.durationSeconds
     );
 
-    const double outgoingAvailable = std::max(0.0, outgoing.durationSeconds - outroCue);
-    const double incomingAvailable = std::max(0.0, incoming.durationSeconds - introCue);
-    const double fadeDuration = std::min({targetFade, outgoingAvailable, incomingAvailable});
-
-    // A transition shorter than half a second is not useful and can create
-    // a misleading "valid" plan at the end of either track.
-    if (!std::isfinite(fadeDuration) || fadeDuration < 0.5) return plan;
-
     double tempoRatio = 1.0;
     if (positive(outgoing.bpm) && positive(incoming.bpm)) {
         tempoRatio = incoming.bpm / outgoing.bpm;
@@ -73,20 +65,34 @@ AutoMixPlan AutoMixPlanner::makePlan(
         }
     }
 
+    // Start both decks on their next beat when beat alignment is requested.
+    // Recompute the available windows after alignment so a cue near the end
+    // can never produce a transition that overruns either track.
     double outgoingStart = outroCue;
-    if (options.alignToBeat && positive(outgoing.bpm)) {
-        outgoingStart = nextBeat(outgoingStart, outgoing.bpm, outgoing.beatOffsetSeconds);
-        if (outgoingStart + fadeDuration > outgoing.durationSeconds) {
-            outgoingStart = std::max(0.0, outgoing.durationSeconds - fadeDuration);
+    double incomingStart = introCue;
+    if (options.alignToBeat) {
+        if (positive(outgoing.bpm)) {
+            outgoingStart = nextBeat(outgoingStart, outgoing.bpm, outgoing.beatOffsetSeconds);
+        }
+        if (positive(incoming.bpm)) {
+            incomingStart = nextBeat(incomingStart, incoming.bpm, incoming.beatOffsetSeconds);
         }
     }
+
+    const double outgoingAvailable = std::max(0.0, outgoing.durationSeconds - outgoingStart);
+    const double incomingAvailable = std::max(0.0, incoming.durationSeconds - incomingStart);
+    const double fadeDuration = std::min({targetFade, outgoingAvailable, incomingAvailable});
+
+    // A transition shorter than half a second is not useful and can create
+    // a misleading "valid" plan at the end of either track.
+    if (!std::isfinite(fadeDuration) || fadeDuration < 0.5) return plan;
 
     const double outgoingEnergy = clampFinite(outgoing.energy, 0.0, 1.0, 0.5);
     const double incomingEnergy = clampFinite(incoming.energy, 0.0, 1.0, 0.5);
 
     plan.valid = true;
     plan.outgoingStartSeconds = outgoingStart;
-    plan.incomingStartSeconds = introCue;
+    plan.incomingStartSeconds = incomingStart;
     plan.durationSeconds = fadeDuration;
     plan.incomingTempoRatio = tempoRatio;
     plan.energyDelta = incomingEnergy - outgoingEnergy;
