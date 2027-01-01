@@ -52,6 +52,6 @@ The link is not a RipChroma-modified IPA. It is not possible to recover a tweak'
 
 ## CHROME repository follow-up audit — 2027-01-01
 
-The full CHROME tree was rechecked. It contains documentation and a patch workspace only; no app source, Xcode project/workspace, Swift package, Theos Makefile or CI workflow exists in this repository. The combined AI & Listening, localization and developer-credit changes are in Vitrine draft PR #13. Earlier PRs #10, #11 and #12 were closed as superseded; none of these changes is merged into Vitrine `main`.
+The current CHROME repository is now a Theos tweak/source workspace, not a documentation-only patch workspace. Its recursive Git tree contains 224 entries (180 tracked files), including active Theos, CMake and Swift package build definitions, core source, ChromeGlass components, tests, scripts, CI workflows and vendored upstream snapshots. The active core checks and Theos package build have passed in GitHub Actions runs 53139912015 and 53139912127 respectively. The manual IPA workflow, Spotify 9.2.8 runtime compatibility, signing and device tests remain unverified.
 
-See [REPO-STRUCTURE-AUDIT.md](REPO-STRUCTURE-AUDIT.md) for the complete tracked-file inventory and buildability findings.
+See [REPO-STRUCTURE-AUDIT.md](REPO-STRUCTURE-AUDIT.md) and [STATIC-SOURCE-REVIEW.md](STATIC-SOURCE-REVIEW.md) for the current inventory and release blockers.
