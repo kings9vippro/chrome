@@ -20,7 +20,20 @@ int main() {
     assert(plan.outgoingStartSeconds + plan.durationSeconds <= outgoing.durationSeconds + 1e-6);
     assert(plan.incomingStartSeconds >= 0.0);
     assert(plan.incomingStartSeconds + plan.durationSeconds <= incoming.durationSeconds + 1e-6);
-    assert(std::abs(plan.incomingStartSeconds - 5.0) < 1e-6);
+    assert(std::abs(plan.incomingStartSeconds - 5.5) < 1e-6);
+
+    // Both decks are aligned independently; disabling beat alignment preserves
+    // the original intro cue for sources without reliable beat metadata.
+    AutoMixOptions unalignedOptions;
+    unalignedOptions.alignToBeat = false;
+    const auto unalignedPlan = AutoMixPlanner::makePlan(outgoing, incoming, unalignedOptions);
+    assert(unalignedPlan.valid);
+    assert(std::abs(unalignedPlan.incomingStartSeconds - 5.0) < 1e-6);
+    assert(std::abs(unalignedPlan.outgoingStartSeconds - 220.0) < 1e-6);
+
+    TrackTiming mismatchedTempo = incoming;
+    mismatchedTempo.bpm = 150.0;
+    assert(!AutoMixPlanner::makePlan(outgoing, mismatchedTempo).valid);
 
     TrackTiming invalid = incoming;
     invalid.durationSeconds = 0.0;
