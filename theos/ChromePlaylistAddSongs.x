@@ -2,6 +2,7 @@
 // The tap target and Spotify's native playlist mutation remain untouched.
 #import <UIKit/UIKit.h>
 #import <objc/runtime.h>
+#import <math.h>
 
 static const void *ChromePlaylistAddGlassKey = &ChromePlaylistAddGlassKey;
 static const void *ChromePlaylistSearchGlassKey = &ChromePlaylistSearchGlassKey;
