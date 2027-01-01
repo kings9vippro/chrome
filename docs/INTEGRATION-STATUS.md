@@ -7,8 +7,8 @@ Updated: 2027-01-01
 - The repository contains a rootless Theos tweak target under `theos/`, filtered to Spotify bundle ID `com.spotify.client`.
 - Content-area left/right tab swipes now avoid touches inside the tab bar and horizontally scrollable scroll views.
 - The winter selected-tab capsule has one spring-position animator; the redundant UIKit image-view animation was removed.
-- Static source validation, CMake core build/tests, iOS package-target tests, and a dedicated arm64/arm64e Theos build workflow are active. Latest verified checks for commit 9eec301aa2faf4da99d19cba1b03e1f107617b8f1ce8eab71be46d99385d9606: build-checks run 53135379060 passed (core-cmake and ios-package); Theos run 53135379062 passed (build-tweak), including ChromeTransitionEnvelope compilation.
-- A successful rootless arm64/arm64e Theos .deb artifact was produced by the latest verified Theos run; the final IPA remains unbuilt.
+- Static source validation, CMake core build/tests, iOS package-target tests, and a dedicated arm64/arm64e Theos build workflow are active. Latest verified CMake/core and Swift package checks passed in run 53139912015; the Theos rootless arm64/arm64e build passed in run 53139912127 for commit b62b948e5e9dcb5a1b0a04f3df144c3a8a4f396bb015ab63a23ac7519526c080. The later documentation-only commit f3f695edc17a42b55a9c6e1952e17045bb536847e1dacb9baf3a67dc35efe42c passed build-checks in run 53139920321.
+- A successful rootless arm64/arm64e Theos .deb artifact was produced; the final IPA remains unbuilt.
 - Package metadata and tweak startup identity credit `Anh Khôi` as developer.
 - Theos configuration targets `arm64` and `arm64e`, iOS 16.1+, with `-O2` for Objective-C/Logos and C++.
 - Chrome-owned UIKit components are under `Sources/ChromeGlass/`.
