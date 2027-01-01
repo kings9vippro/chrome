@@ -70,6 +70,12 @@ if "UIAccessibilityReduceTransparencyStatusDidChangeNotification" not in styler:
 if "tabBar.standardAppearance = appearance" not in styler or "tabBar.scrollEdgeAppearance = appearance" not in styler:
     errors.append("Reduce Transparency fallback is not applied to both tab bar appearances.")
 
+playlist_adapter = read("theos/ChromePlaylistAddSongs.x")
+if "ChromeObserveGlassAccessibility" not in playlist_adapter:
+    errors.append("Playlist glass controls do not observe Reduce Transparency changes.")
+if "UIAccessibilityReduceTransparencyStatusDidChangeNotification" not in playlist_adapter:
+    errors.append("Playlist glass controls do not register the Reduce Transparency notification.")
+
 tests = read("Tests/ChromeCoreTests/ChromeCoreTests.cpp")
 for symbol in ("TransitionEnvelope::gains", "AutoMixPlanner::makePlan", "CrossfeedProcessor", "AudioDiagnostics"):
     if symbol not in tests:
