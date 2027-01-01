@@ -2,9 +2,10 @@
 
 IPA ?=
 OUT ?= out/chrome-mod.ipa
+GMAKE ?= gmake
 
 package:
-	$(MAKE) -C theos clean package
+	$(GMAKE) -C theos clean package
 
 build-ipa:
 	@test -n "$(IPA)" || (echo "Usage: make build-ipa IPA=/path/to/decrypted-spotify.ipa [OUT=out/chrome-mod.ipa]" >&2; exit 2)
