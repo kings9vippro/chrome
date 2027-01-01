@@ -45,14 +45,14 @@ swift run ChromeCoreTests
 
 ## What is still required before a complete mod IPA
 
-The Theos tweak target exists, but this repository does not yet automate a complete personal IPA build/injection/signing pipeline. Remaining work:
+The repository now includes `scripts/build-ipa.sh` and `.github/workflows/build-ipa.yml` for a repeatable IPA injection build. The workflow accepts a direct HTTPS URL to the user's own decrypted Spotify IPA, builds the Chrome rootless package, injects it, and uploads the resulting artifact. It does not hold signing credentials or prove device installability. Remaining work:
 
 1. Inspect Spotify 9.2.8's actual live navigation hierarchy on the target device. If it does not use `UITabBarController`, the current tab hook will not attach.
 2. Implement the actual fourth Create/Design screen and its actions, not just a tab title/icon. Define safe integration with Spotify's existing controllers and preserve playback/navigation state.
 3. Verify tab swipe gesture arbitration against Spotify's horizontal carousels and mini-player interactions. The current gesture is restricted to the tab bar itself, but still requires on-device validation.
 4. Test safe-area layout, mini-player overlap, rotation, Dynamic Type, VoiceOver, Reduce Transparency, light/dark appearance, memory, lifecycle and crash behavior.
-5. Add a reproducible injection and re-sign script for a legally obtained IPA using the developer's own signing identity. Signing certificates, provisioning profiles, private entitlements and credentials must stay outside Git.
-6. Run a real Theos package build and CI tests. No successful package build or device test is claimed until logs confirm it.
+5. Configure the user's own IPA URL when manually dispatching the build workflow; sign/install the artifact using the user's own signing identity and provisioning profile outside GitHub.
+6. Run the GitHub Actions build and inspect the artifact. No successful package build or device test is claimed until logs confirm it.
 
 ## Vitrine provenance boundary
 
@@ -64,4 +64,4 @@ The inspected IPA provides compiled dylibs, not their original C/C++/Rust/Swift 
 
 ## CI
 
-`.github/workflows/ci.yml` runs the portable CMake build/tests and Swift package core tests on macOS. A green CI run is required before describing those checks as passed. It does not produce or sign an IPA.
+`.github/workflows/ci.yml` runs the portable CMake build/tests and Swift package core tests on macOS. `.github/workflows/build-ipa.yml` is a manually dispatched IPA injection workflow. A green run is required before describing a package or IPA build as passed. The workflow does not store or use personal signing credentials.
