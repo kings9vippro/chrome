@@ -59,5 +59,5 @@ Other safe features require a documented public interface and source-level imple
 ## Verification status
 
 - Source files and Makefile references have been committed.
-- No successful Theos build, arm64e package, Spotify 9.2.8 runtime validation, or offline-download integration is claimed.
+- Theos rootless arm64/arm64e package build passed in GitHub Actions run 53139912127 for commit b62b948e5e9dcb5a1b0a04f3df144c3a8a4f396bb015ab63a23ac7519526c080. Spotify 9.2.8 runtime validation and offline-download integration are not claimed.
 - The native add-song and official download actions are not replaced, so their correctness remains owned by Spotify's app and account permissions.
