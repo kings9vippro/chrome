@@ -11,7 +11,7 @@ add_library(ChromeCore STATIC
     Sources/ChromeCore/Audio/ChromeCrossfeedProcessor.cpp
     Sources/ChromeCore/Audio/ChromeBS2B.c
 )
-target_include_directories(ChromeCore PUBLIC Sources/ChromeCore vendor/audio-dsp/bs2b/src)
+target_include_directories(ChromeCore PUBLIC Sources/ChromeCore vendor/audio-dsp/bs2b/src vendor/audio-dsp/linear vendor/audio-dsp/stretch)
 target_compile_options(ChromeCore PRIVATE -Wall -Wextra -Wpedantic)
 
 include(CTest)
