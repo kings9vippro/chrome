@@ -26,7 +26,7 @@ This is a static package inventory based on the supplied IPA and its metadata/st
 | `SpotifyGlassAppGroups.dylib` | 68,976 B | App Group API usage. | Only consider a new, explicitly authorized App Group identifier and minimal non-secret shared preferences. No private group IDs, token storage or credential access. |
 | `SpotifyAudioProbe.dylib` | 2,169,504 B | Audio diagnostics and audio API surface; strings also reference offline-playable cache/readback and download state. | Only standalone diagnostics that do not extract protected media, keys, tokens, or cache contents may be considered. |
 
-Total size of the seven dylibs: **24,462,? bytes** (individual sizes above are the authoritative inventory; do not use this rounded total for packaging).
+Total size of the seven dylibs: **24,442,336 bytes** (individual sizes above are the authoritative inventory; do not use this rounded total for packaging).
 
 ## Feature migration matrix
 
