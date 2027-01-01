@@ -1,0 +1,41 @@
+// swift-tools-version: 5.9
+import PackageDescription
+
+let package = Package(
+    name: "Chrome",
+    platforms: [.iOS(.v16)],
+    products: [
+        .library(name: "ChromeCore", targets: ["ChromeCore"]),
+        .library(name: "ChromeGlass", targets: ["ChromeGlass"]),
+        .library(name: "ChromeStorage", targets: ["ChromeStorage"])
+    ],
+    targets: [
+        .target(
+            name: "ChromeCore",
+            path: "Sources/ChromeCore",
+            exclude: ["README.md", "Runtime", "Storage"],
+            sources: ["AutoMix", "Audio"],
+            publicHeadersPath: ".",
+            cxxSettings: [.headerSearchPath(".")]
+        ),
+        .target(
+            name: "ChromeGlass",
+            path: "Sources/ChromeGlass",
+            publicHeadersPath: ".",
+            linkerSettings: [.linkedFramework("UIKit"), .linkedFramework("QuartzCore")]
+        ),
+        .target(
+            name: "ChromeStorage",
+            path: "Sources/ChromeCore/Storage",
+            publicHeadersPath: ".",
+            linkerSettings: [.linkedFramework("Foundation")]
+        ),
+        .testTarget(
+            name: "ChromeCoreTests",
+            dependencies: ["ChromeCore"],
+            path: "Tests/ChromeCoreTests",
+            cxxSettings: [.headerSearchPath("../../Sources/ChromeCore")]
+        )
+    ],
+    cxxLanguageStandard: .cxx17
+)
