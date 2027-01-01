@@ -1,33 +1,28 @@
-# CHROME integration status
+# Chrome integration status
 
 Updated: 2027-01-01
 
-## Verified
+## Verified in source
 
-- CHROME `main` is a source/documentation workspace, not yet a buildable app or tweak project.
-- Vitrine latest reviewed `main` revision: `18b0f82b35febab571b759fdc3b224884b145772`.
-- Vitrine Glass source is vendored under `vendor/vitrine-glass/Sources`, with attribution and integration constraints documented.
-- Chrome-owned UIKit components are under `Sources/ChromeGlass`: `ChromeGlassView`, `ChromeGlassButton`, `ChromeGlassPillView`, `ChromeGlassCardView`, `ChromeGlassToolbar`, `ChromeGlassTabBar`, and `ChromeGlassSearchField`, `ChromeGlassSwitch`, and `ChromeGlassSlider`.
-- The new button uses standard `UIControlEventTouchUpInside`, supports Dynamic Type and Reduce Motion, and delegates its material surface to `ChromeGlassView`.
-- The pill is a compact capsule surface with Dynamic Type and adjustable content insets.
-- `ChromeGlassCardView` provides a titled/subtitled glass card and a body container for app-owned content.
-- `ChromeGlassToolbar` provides title/subtitle plus leading and trailing accessory stacks.
-- `ChromeGlassTabBar` provides an equally distributed accessible selector and emits `UIControlEventValueChanged`.
-- `ChromeGlassSearchField` provides a glass-backed search input with a system glyph, clear button, Dynamic Type text, and exposed `UITextField` integration.
-- `ChromeGlassSwitch` and `ChromeGlassSlider` wrap native UIKit controls and forward `UIControlEventValueChanged` from the contained control.
-- The Chrome-owned controls use public UIKit APIs and do not require Spotify private class names or Logos hooks.
-- Consolidated AI & Listening and About attribution source changes are in Vitrine draft PR #13; they are not in Vitrine `main`.
-- Spotify 9.2.8 compatibility remains unverified. No Xcode/Theos compile, IPA packaging, signing, or device test has been completed.
+- The repository contains a rootless Theos tweak target under `theos/`, filtered to Spotify bundle ID `com.spotify.client`.
+- Theos configuration targets `arm64` and `arm64e`, iOS 16.1+, with `-O2` for Objective-C/Logos and C++.
+- Chrome-owned UIKit components are under `Sources/ChromeGlass/`.
+- Four hand-drawn vector tab glyphs are implemented in `theos/ChromeTabGlyphView.m`.
+- A visual adapter for Spotify's native Add songs row and search bar is in `theos/ChromePlaylistAddSongs.x`.
+- Exact Vitrine `PlaylistAddSongs.x` and `PlaylistAddSearch.x` snapshots are preserved under `vendor/vitrine-playlist/` with GPL-3.0 notices; they are not compiled because their full dependency closure is not vendored.
+- A local build script (`scripts/build-ipa.sh`) and manual GitHub Actions workflow (`.github/workflows/build-ipa.yml`) now build the tweak and inject it into a supplied decrypted Spotify IPA.
+- RipChroma's seven compiled dylibs are inventoried in `docs/RIPCHROMA-1.4.0-V2-AUDIT.md`; source-identical conversion is not possible from the IPA alone.
 
-## Not yet done
+## Not yet verified
 
-- Add the Chrome-owned sources to a real Xcode or Theos target and compile against the intended iOS SDK.
-- Materialize the pinned Vitrine source and run its complete static checks and Theos build in a supported macOS environment.
-- Inspect the complete target IPA archive and enumerate embedded frameworks and injected dylibs.
-- Identify and verify the exact target Spotify 9.2.8 hooks and compatibility.
-- Build, sign and install an IPA and perform device tests.
-- Verify ARM64e across the tweak, all static libraries and package dependencies; do not enable a partial architecture slice.
+- The GitHub Actions IPA workflow has not been run with an input IPA URL.
+- No successful Theos compile/package or final IPA artifact has been verified in this session.
+- Spotify 9.2.8 runtime classes, selectors and tab hierarchy have not been validated on-device.
+- The exact Vitrine playlist source dependency closure has not been integrated into the current Theos target.
+- No Pixie NativeDownloads entitlement/cache patches are included.
+- Signing, installation, login, playback, playlist mutation, offline behavior, accessibility, performance and crash behavior require device testing.
+- arm64e is configured but no arm64e device build or runtime test has been confirmed.
 
 ## Release gate
 
-Do not call CHROME complete or production-ready until source checks, Xcode/Theos build, packaging, signing, cold launch, navigation, playback, AI fallback, UI, accessibility and overlay tests pass on the supported device/OS matrix. Do not enable unverified binary patches or claim device compatibility from a successful compile alone.
+Do not call Chrome complete or production-ready until the IPA workflow succeeds, the artifact is inspected and signed with the user's own credentials, and cold launch, login, navigation, playlist add, playback, UI, accessibility and crash tests pass on the supported device/OS matrix.
