@@ -31,5 +31,5 @@ The changes are limited to settings navigation, display and localization. They d
 - Verified the relevant page factory references and the stored Redesigned UI accessor in the source branch.
 - Verified all nine new strings exist in all 13 language tables.
 - PR #10 and PR #11 remain draft and unmerged; neither is part of Vitrine `main`.
-- No GitHub Actions run was returned for the latest follow-up commit.
+- No GitHub Actions run was returned; the Vitrine `Checks` workflow is currently `disabled_manually`.
 - No Theos/Xcode build, full `make check`, or device test has been completed. Keep both PRs unmerged until these checks pass.
