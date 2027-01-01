@@ -65,6 +65,10 @@ if "Chrome.Winter.SelectionSlide" not in styler:
     errors.append("Selected winter capsule animation is missing.")
 if "Chrome.Winter.CapsuleSlide" in styler:
     errors.append("Obsolete duplicate capsule animation remains.")
+if "UIAccessibilityReduceTransparencyStatusDidChangeNotification" not in styler:
+    errors.append("Live Reduce Transparency change observation is missing.")
+if "tabBar.standardAppearance = appearance" not in styler or "tabBar.scrollEdgeAppearance = appearance" not in styler:
+    errors.append("Reduce Transparency fallback is not applied to both tab bar appearances.")
 
 tests = read("Tests/ChromeCoreTests/ChromeCoreTests.cpp")
 for symbol in ("TransitionEnvelope::gains", "AutoMixPlanner::makePlan", "CrossfeedProcessor", "AudioDiagnostics"):
