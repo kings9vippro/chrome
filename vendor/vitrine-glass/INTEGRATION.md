@@ -52,3 +52,17 @@ Both files are now present. The `.x` file is Logos source and still requires the
 Vitrine/Theos Logos toolchain plus target-specific runtime validation; this import is
 not evidence that its hooks are safe to apply to another app. The selected source set
 remains a migration input, not a self-contained Chrome tweak.
+
+## Core logger closure — 2027-01-01
+The Core import originally contained `SGLog.h` without its implementation. The matching
+`Sources/Core/SGLog.m` from the pinned Vitrine revision is now included. The Core
+logger's direct imports are Foundation/OS logging only. This closes that known missing
+implementation file; it does not resolve the broader runtime services declared by
+`SGRuntime.h` or provide a Chrome-specific Logos entry point.
+
+## Hook boundary
+Do not import Vitrine's `SGRGlassDesign.x`, `SGRGlassLook.x` or
+`SGRGlassMotion.x` into Chrome unchanged. They depend on Vitrine redesign flags,
+settings and Spotify runtime classes. They are intentionally excluded until those
+behaviours are replaced with Chrome-owned adapters. A source-level presence check is
+not a compile or runtime test.
