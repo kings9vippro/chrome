@@ -5,6 +5,7 @@ Updated: 2027-01-01
 ## Verified in source
 
 - The repository contains a rootless Theos tweak target under `theos/`, filtered to Spotify bundle ID `com.spotify.client`.
+- Package metadata and tweak startup identity credit `Anh Khôi (@hawkpull)` as developer.
 - Theos configuration targets `arm64` and `arm64e`, iOS 16.1+, with `-O2` for Objective-C/Logos and C++.
 - Chrome-owned UIKit components are under `Sources/ChromeGlass/`.
 - Four hand-drawn vector tab glyphs are implemented in `theos/ChromeTabGlyphView.m`.
@@ -19,7 +20,8 @@ Updated: 2027-01-01
 - No successful Theos compile/package or final IPA artifact has been verified in this session.
 - Spotify 9.2.8 runtime classes, selectors and tab hierarchy have not been validated on-device.
 - The exact Vitrine playlist source dependency closure has not been integrated into the current Theos target.
-- No Pixie NativeDownloads entitlement/cache patches are included.
+- Pixie NativeDownloads is not integrated: its 363-file source tree includes protected offline-cache/key extraction, AES media decoding and entitlement/offline-flag hooks. See `docs/RIPCHROMA-FULL-AUDIT.md` for the boundary and complete available RipChroma inventory.
+- No replacement Download Center or custom downloader is claimed; Spotify's native download flow remains the supported offline path.
 - Signing, installation, login, playback, playlist mutation, offline behavior, accessibility, performance and crash behavior require device testing.
 - arm64e is configured but no arm64e device build or runtime test has been confirmed.
 
