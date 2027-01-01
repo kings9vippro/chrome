@@ -7,6 +7,8 @@
 @property (nonatomic, strong) NSLayoutConstraint *trailingConstraint;
 @property (nonatomic, strong) NSLayoutConstraint *topConstraint;
 @property (nonatomic, strong) NSLayoutConstraint *bottomConstraint;
+@property (nonatomic, strong) NSLayoutConstraint *textTopConstraint;
+@property (nonatomic, strong) NSLayoutConstraint *textBottomConstraint;
 @end
 
 @implementation ChromeGlassSearchField
@@ -43,6 +45,8 @@
     _trailingConstraint = [_textField.trailingAnchor constraintEqualToAnchor:self.contentView.trailingAnchor constant:-_contentInsets.right];
     _topConstraint = [_searchIconView.topAnchor constraintGreaterThanOrEqualToAnchor:self.contentView.topAnchor constant:_contentInsets.top];
     _bottomConstraint = [_searchIconView.bottomAnchor constraintLessThanOrEqualToAnchor:self.contentView.bottomAnchor constant:-_contentInsets.bottom];
+    _textTopConstraint = [_textField.topAnchor constraintEqualToAnchor:self.contentView.topAnchor constant:_contentInsets.top];
+    _textBottomConstraint = [_textField.bottomAnchor constraintEqualToAnchor:self.contentView.bottomAnchor constant:-_contentInsets.bottom];
 
     [NSLayoutConstraint activateConstraints:@[
         _leadingConstraint, _trailingConstraint, _topConstraint, _bottomConstraint,
@@ -50,8 +54,7 @@
         [_searchIconView.widthAnchor constraintEqualToConstant:17.0],
         [_searchIconView.heightAnchor constraintEqualToConstant:17.0],
         [_textField.leadingAnchor constraintEqualToAnchor:_searchIconView.trailingAnchor constant:10.0],
-        [_textField.topAnchor constraintEqualToAnchor:self.contentView.topAnchor constant:_contentInsets.top],
-        [_textField.bottomAnchor constraintEqualToAnchor:self.contentView.bottomAnchor constant:-_contentInsets.bottom],
+        _textTopConstraint, _textBottomConstraint,
     ]];
 
     return self;
@@ -80,8 +83,8 @@
     self.trailingConstraint.constant = -contentInsets.right;
     self.topConstraint.constant = contentInsets.top;
     self.bottomConstraint.constant = -contentInsets.bottom;
-    [self.textField.topAnchor constraintEqualToAnchor:self.contentView.topAnchor constant:contentInsets.top].active = YES;
-    [self.textField.bottomAnchor constraintEqualToAnchor:self.contentView.bottomAnchor constant:-contentInsets.bottom].active = YES;
+    self.textTopConstraint.constant = contentInsets.top;
+    self.textBottomConstraint.constant = -contentInsets.bottom;
 }
 
 @end
