@@ -12,7 +12,7 @@ int main() {
     using namespace chrome::audio;
 
     TrackTiming outgoing{240.0, 120.0, 0.0, 220.0, 0.0, 0.6};
-    TrackTiming incoming{210.0, 120.0, 0.0, 0.0, 5.0, 0.7};
+    TrackTiming incoming{210.0, 120.0, 0.0, 0.0, 5.1, 0.7};
     const auto plan = AutoMixPlanner::makePlan(outgoing, incoming);
     assert(plan.valid);
     assert(plan.durationSeconds >= 4.0 && plan.durationSeconds <= 12.0);
@@ -20,15 +20,24 @@ int main() {
     assert(plan.outgoingStartSeconds + plan.durationSeconds <= outgoing.durationSeconds + 1e-6);
     assert(plan.incomingStartSeconds >= 0.0);
     assert(plan.incomingStartSeconds + plan.durationSeconds <= incoming.durationSeconds + 1e-6);
+    // 5.1s is between beats at 120 BPM and must advance to the 5.5s beat.
     assert(std::abs(plan.incomingStartSeconds - 5.5) < 1e-6);
 
-    // Both decks are aligned independently; disabling beat alignment preserves
-    // the original intro cue for sources without reliable beat metadata.
+    // A cue already on the beat remains unchanged; alignment must not add a
+    // needless full beat of latency to an exactly aligned cue.
+    TrackTiming onBeatIncoming = incoming;
+    onBeatIncoming.introEndSeconds = 5.0;
+    const auto onBeatPlan = AutoMixPlanner::makePlan(outgoing, onBeatIncoming);
+    assert(onBeatPlan.valid);
+    assert(std::abs(onBeatPlan.incomingStartSeconds - 5.0) < 1e-6);
+
+    // Disabling beat alignment preserves the original cue for sources without
+    // reliable beat metadata.
     AutoMixOptions unalignedOptions;
     unalignedOptions.alignToBeat = false;
     const auto unalignedPlan = AutoMixPlanner::makePlan(outgoing, incoming, unalignedOptions);
     assert(unalignedPlan.valid);
-    assert(std::abs(unalignedPlan.incomingStartSeconds - 5.0) < 1e-6);
+    assert(std::abs(unalignedPlan.incomingStartSeconds - 5.1) < 1e-6);
     assert(std::abs(unalignedPlan.outgoingStartSeconds - 220.0) < 1e-6);
 
     TrackTiming mismatchedTempo = incoming;
