@@ -10,6 +10,7 @@ Chrome-owned UIKit glass components, independent of Spotify's private view class
 - `ChromeGlassCardView`: glass card with optional title/subtitle and a body container for caller-owned views.
 - `ChromeGlassToolbar`: horizontal toolbar with title/subtitle and leading/trailing accessory stacks.
 - `ChromeGlassTabBar`: equally distributed tab selector that emits `UIControlEventValueChanged`.
+- `ChromeGlassSearchField`: glass-backed search input with a system search glyph, clear button, Dynamic Type, and a public `UITextField` for delegate/target integration.
 
 ## Example
 
@@ -19,6 +20,7 @@ Chrome-owned UIKit glass components, independent of Spotify's private view class
 #import "ChromeGlassCardView.h"
 #import "ChromeGlassToolbar.h"
 #import "ChromeGlassTabBar.h"
+#import "ChromeGlassSearchField.h"
 
 ChromeGlassButton *action = [[ChromeGlassButton alloc] initWithTitle:@"Play" cornerRadius:18.0];
 [action addTarget:self action:@selector(playTapped:) forControlEvents:UIControlEventTouchUpInside];
@@ -34,6 +36,9 @@ ChromeGlassToolbar *toolbar = [[ChromeGlassToolbar alloc] initWithTitle:@"Librar
 
 ChromeGlassTabBar *tabs = [[ChromeGlassTabBar alloc] initWithItems:@[@"Home", @"Search", @"Library"]];
 [tabs addTarget:self action:@selector(tabSelectionChanged:) forControlEvents:UIControlEventValueChanged];
+
+ChromeGlassSearchField *search = [[ChromeGlassSearchField alloc] initWithPlaceholder:@"Search your library" cornerRadius:18.0];
+search.textField.delegate = self; // Or attach editing targets to search.textField.
 ```
 
 ## Accessibility and behavior
@@ -43,6 +48,7 @@ ChromeGlassTabBar *tabs = [[ChromeGlassTabBar alloc] initWithItems:@[@"Home", @"
 - Button press animation is skipped when Reduce Motion is enabled.
 - Text components use Dynamic Type-compatible preferred text styles.
 - Tab selection is exposed with the selected accessibility trait.
+- Search input exposes its underlying `UITextField` so the host can use standard editing delegates and events.
 - Call `refreshMaterial` after an accessibility setting change if the host does not recreate the view.
 
 ## Build status
