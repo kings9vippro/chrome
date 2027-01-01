@@ -1,6 +1,7 @@
 #import <AVFAudio/AVAudioSession.h>
 #import <Foundation/Foundation.h>
 
+#include <cmath>
 #include "ChromeAudioSessionMonitor.hpp"
 
 namespace chrome::audio {
