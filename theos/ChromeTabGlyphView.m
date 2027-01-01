@@ -125,13 +125,12 @@
 - (void)layoutSubviews {
     [super layoutSubviews];
     CGFloat scale = MIN(CGRectGetWidth(self.bounds), CGRectGetHeight(self.bounds)) / 28.0;
-    CGFloat insetX = (CGRectGetWidth(self.bounds) - 28.0 * scale) * 0.5;
-    CGFloat insetY = (CGRectGetHeight(self.bounds) - 28.0 * scale) * 0.5;
+    CGPoint center = CGPointMake(CGRectGetMidX(self.bounds), CGRectGetMidY(self.bounds));
     for (CAShapeLayer *layer in [self.strokes arrayByAddingObjectsFromArray:self.fills]) {
-        layer.frame = self.bounds;
-        layer.affineTransform = CGAffineTransformMakeTranslation(insetX, insetY);
+        layer.bounds = CGRectMake(0.0, 0.0, 28.0, 28.0);
+        layer.position = center;
+        layer.affineTransform = CGAffineTransformMakeScale(scale, scale);
         layer.contentsScale = UIScreen.mainScreen.scale;
-        layer.path = CGPathCreateCopyByTransformingPath(layer.path, &(CGAffineTransform){scale, 0, 0, scale, 0, 0});
     }
 }
 
