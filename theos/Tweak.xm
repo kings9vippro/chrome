@@ -3,6 +3,7 @@
 #import "ChromeTabBarStyler.h"
 
 static const void *ChromeTabSwipeRecognizerKey = &ChromeTabSwipeRecognizerKey;
+static const void *ChromeTabItemConfiguredKey = &ChromeTabItemConfiguredKey;
 
 @interface UITabBarController (ChromeNavigation)
 - (void)chrome_handleTabSwipe:(UISwipeGestureRecognizer *)recognizer;
@@ -40,12 +41,15 @@ static void ChromeConfigureFourTabItems(UITabBarController *controller) {
         [UIImageSymbolConfiguration configurationWithPointSize:19.0 weight:UIImageSymbolWeight.medium scale:UIImageSymbolScale.medium];
 
     [items enumerateObjectsUsingBlock:^(UITabBarItem *item, NSUInteger index, BOOL *stop) {
+        if (objc_getAssociatedObject(item, ChromeTabItemConfiguredKey)) return;
+
         UIImage *normal = [UIImage systemImageNamed:normalSymbols[index] withConfiguration:configuration];
         UIImage *selected = [UIImage systemImageNamed:selectedSymbols[index] withConfiguration:configuration];
         item.title = titles[index];
         if (normal) item.image = [normal imageWithRenderingMode:UIImageRenderingModeAlwaysTemplate];
         if (selected) item.selectedImage = [selected imageWithRenderingMode:UIImageRenderingModeAlwaysTemplate];
         item.accessibilityLabel = titles[index];
+        objc_setAssociatedObject(item, ChromeTabItemConfiguredKey, @YES, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
     }];
 }
 
