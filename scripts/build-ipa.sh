@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
-ROOT="$(cd "$(dirname "\${BASH_SOURCE[0]}")/.." && pwd)"
-IPA="\${1:-}"
-OUTPUT="\${2:-$ROOT/out/chrome-mod.ipa}"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+IPA="${1:-}"
+OUTPUT="${2:-$ROOT/out/chrome-mod.ipa}"
+THEOS="${THEOS:-$ROOT/.theos}"
+export THEOS
 if [[ -z "$IPA" || ! -f "$IPA" ]]; then
   echo "Usage: $0 /path/to/decrypted-spotify.ipa [output.ipa]" >&2
   exit 2
