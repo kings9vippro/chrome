@@ -1,39 +1,39 @@
-# Static source review — findings and release blockers
+# Static source review — 2027-01-01
 
-Updated: 2027-01-01
+Audited ref: `main`
+Audited commit: `f3f695edc17a42b55a9c6e1952e17045bb536847e1dacb9baf3a67dc35efe42c`
 
-This is a source/configuration review of the current Git tree. It is not a compiler run, device test, or full semantic verification.
+## Scope and evidence
+
+The recursive Git tree was checked through GitHub: 224 entries, 180 tracked files, `truncated=false`. Active build manifests, core C/C++ modules, test source, Theos tweak and UI adapters, ChromeGlass sources, CI workflows, IPA build script and integration documentation were inspected. The vendored upstream trees were inventoried and selected headers/entry points inspected; this is not a line-by-line semantic audit of every vendored implementation.
 
 ## Verified
 
-- All eight source paths listed by `theos/Makefile` currently exist in the repository.
-- The target declares `arm64 arm64e`, rootless packaging and iOS 16.1 deployment.
-- The package is filtered to Spotify by the tweak plist.
-- The tab UI draws four custom vector glyphs; it does not use SF Symbols for those glyphs.
-- The snow effect uses Core Animation emitter cells and pauses when the app is inactive, Low Power Mode is enabled, or Reduce Motion is enabled.
-- The package metadata and startup log now identify the developer as Anh Khôi only; the public handle was removed from the package identity.
-- The native Apple login is not replaced or intercepted.
+- CMake core build and C++ tests passed in GitHub Actions run 53139912015.
+- Swift package build and test executable passed in run 53139912015.
+- Theos rootless arm64/arm64e package build passed in run 53139912127 for commit b62b948e5e9dcb5a1b0a04f3df144c3a8a4f396bb015ab63a23ac7519526c080.
+- Core regression tests cover AutoMix planning boundaries, transition envelope curves, crossfeed configuration/processing and diagnostics snapshots.
+- Crossfeed processing now rejects non-empty calls before its bs2b state is initialized.
+- The native Spotify tab controller, account authentication and playlist mutation remain host-owned; Chrome hooks are visual/navigation adapters.
+- ChromeGlass controls are separate reusable UIKit components and are compiled by the Swift package target, not all of them by the current Theos tweak.
+- Vitrine source imports and Signalsmith Stretch are not part of the active Theos source list.
 
-## Issues / release blockers found
+## Remaining integration and release blockers
 
-1. **Swipe scope is too narrow.** `ChromeInstallTabSwipe` attaches left/right swipe recognizers to `UITabBar`, not the page content. Swiping the content area therefore does not reliably switch tabs. Moving it to the content view without gesture arbitration would risk stealing horizontal collection/player gestures; implement only after observing Spotify's actual hierarchy and testing nested scroll views.
-2. **Four-tab assumptions are strict.** The customization silently does nothing unless Spotify exposes exactly four `UITabBarItem` objects through a `UITabBarController`. Spotify 9.2.8 runtime hierarchy has not been captured, so the tab replacement may not activate at all on that build.
-3. **Playlist styling is identifier-dependent.** `ChromePlaylistAddSongs.x` relies on exact accessibility identifiers and a 48×48 nested view. A Spotify UI change can make it a no-op; runtime fixture/device verification is missing.
-4. **Build has not been verified.** Recent CI runs are cancelled. There is no successful Theos compile/package, no arm64/arm64e Mach-O inspection, and no injected IPA artifact.
-5. **IPA workflow is unverified.** The manual build workflow needs a real, user-authorized decrypted Spotify IPA URL. Its injection flags and output must be checked against a successful run before release.
-6. **No independent Pixie downloader is integrated.** The Vitrine NativeDownloads project is a companion dylib target for Spotify 9.1.90 with guarded private native offsets and a larger protected-cache export path. It cannot be dropped into the current tweak target or assumed compatible with Spotify 9.2.8. No cache decryption, key extraction, entitlement patching or media export code is included.
-7. **Apple login is not a RipChroma-derived feature.** Spotify itself supports Sign in with Apple. Chrome should preserve the native flow; the audit found no separate RipChroma Apple sign-in implementation.
-8. **Performance is unmeasured.** Snow particles, multiple custom layers and repeated `viewDidLayoutSubviews` styling need Instruments/device measurements. Reduce Motion and Low Power Mode guards exist, but they are not a substitute for frame-time and memory tests.
+1. AutoMix planning is not connected to Spotify playback callbacks, track metadata or an actual crossfade scheduler.
+2. TransitionEnvelope is a tested utility but no verified runtime playback path consumes its gains.
+3. CrossfeedProcessor and AudioDiagnostics are compiled core modules, but no supported Spotify audio-render callback integration is verified.
+4. Signalsmith Stretch is vendored without a Chrome adapter or runtime call path.
+5. Vitrine playlist and glass snapshots are not fully integrated; their complete dependency closure and target-version compatibility remain open.
+6. Spotify 9.2.8 tab/playlist hierarchy and accessibility identifiers have not been verified on-device.
+7. The manual IPA workflow has not been run with a supplied decrypted Spotify IPA. Signing, install, launch and device tests remain outstanding.
+8. No frame-time, memory, audio-quality or crash profiling on a real device is available.
 
-## Required next verification
+## Follow-up audit targets
 
-- Capture the real Spotify 9.2.8 tab and playlist view hierarchy on device.
-- Build with the pinned Theos/Xcode toolchain.
-- Inspect the produced tweak with `lipo -info`, `file` and `otool -L`; verify both requested slices where supported.
-- Run IPA injection and validate bundle ID, embedded tweak files, filter plist, rootless paths and signatures.
-- Device-test cold launch, four tab taps, horizontal and vertical scrolling, player gestures, playlist add, native Apple login, Reduce Motion, Low Power Mode and memory/frame-time.
-- Keep Spotify's native offline downloads and login intact unless a supported, documented integration point is established.
+- Validate Spotify 9.2.8 runtime classes, selectors, tab hierarchy and playlist identifiers.
+- Design a supported audio integration boundary before wiring AutoMix, crossfeed, diagnostics or stretch into playback.
+- Resolve Vitrine dependency closure and license obligations before enabling any imported files.
+- Run IPA injection, inspect embedded package paths/architectures/signatures, and test on the supported device/OS matrix.
 
-A static validation script now checks Theos source paths, rootless/architecture declarations, identity inclusion, content swipe installation, and the single capsule animator. A dedicated Theos build workflow was added. Recent GitHub Actions runs were immediately cancelled, so no compiler or package success is claimed.
-
-No item in this document is marked passed unless its evidence is present in CI logs or a reproducible device test.
+A passing compile validates the active build graph only. It does not establish feature completeness or runtime compatibility.
