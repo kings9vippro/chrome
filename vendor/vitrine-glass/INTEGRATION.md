@@ -44,3 +44,11 @@ four missing local include references in the selected Glass/Repaint subset. It d
 Vitrine Core/runtime, app-specific view classes and Logos hook context. In particular,
 `SGRRepaint.x` contains app-specific paint hooks and must not be compiled into a Chrome
 target unchanged. A target-specific adapter and an actual iOS SDK build remain required.
+
+A follow-up symbol/include audit also found the token implementation's accent API:
+- `Sources/Redesigned/Kit/SGRAccent.h/.x`
+
+Both files are now present. The `.x` file is Logos source and still requires the
+Vitrine/Theos Logos toolchain plus target-specific runtime validation; this import is
+not evidence that its hooks are safe to apply to another app. The selected source set
+remains a migration input, not a self-contained Chrome tweak.
