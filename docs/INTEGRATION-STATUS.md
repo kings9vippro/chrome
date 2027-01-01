@@ -5,7 +5,7 @@ Updated: 2027-01-01
 ## Verified in source
 
 - The repository contains a rootless Theos tweak target under `theos/`, filtered to Spotify bundle ID `com.spotify.client`.
-- Package metadata and tweak startup identity credit `Anh Khôi (@hawkpull)` as developer.
+- Package metadata and tweak startup identity credit `Anh Khôi` as developer.
 - Theos configuration targets `arm64` and `arm64e`, iOS 16.1+, with `-O2` for Objective-C/Logos and C++.
 - Chrome-owned UIKit components are under `Sources/ChromeGlass/`.
 - Four hand-drawn vector tab glyphs are implemented in `theos/ChromeTabGlyphView.m`.
