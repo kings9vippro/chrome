@@ -343,6 +343,12 @@ static NSArray<CAEmitterCell *> *ChromeBuildSnowCells(void) {
         };
     }
 
+    // Reduce Transparency is a live accessibility setting. Keep the solid
+    // fallback in sync instead of leaving the blur effect active.
+    appearance.backgroundEffect = UIAccessibilityIsReduceTransparencyEnabled()
+        ? nil
+        : [UIBlurEffect effectWithStyle:UIBlurEffectStyleSystemThinMaterial];
+
     tabBar.standardAppearance = appearance;
     if (@available(iOS 15.0, *)) tabBar.scrollEdgeAppearance = appearance;
     tabBar.tintColor = active;
