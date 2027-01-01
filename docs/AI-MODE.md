@@ -45,4 +45,4 @@ Suggested sections:
 
 ## Current status
 
-The source audit confirms the capabilities above exist in Vitrine. The unified landing page and privacy refinements are planned, not yet implemented or built.
+The existing AI capabilities are confirmed in Vitrine source. A unified landing page has been implemented on `chrome/ai-listening-hub` (draft PR #10), with navigation and localization follow-up fixes on `chrome/ai-listening-polish` (draft PR #11). Both remain unmerged into Vitrine `main`. The page reuses existing engines; it does not implement the additional privacy controls, cancellation, cache management or integration tests described above. No build or device validation has been completed.
