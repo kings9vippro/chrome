@@ -1,6 +1,7 @@
 #import "ChromeTabBarStyler.h"
 #import <QuartzCore/QuartzCore.h>
 #import <objc/runtime.h>
+#import <math.h>
 
 static const void *ChromeNeonBorderKey = &ChromeNeonBorderKey;
 static const void *ChromeNeonGlowKey = &ChromeNeonGlowKey;
@@ -114,8 +115,8 @@ static const void *ChromeLastSelectedItemKey = &ChromeLastSelectedItemKey;
         objc_setAssociatedObject(tabBar, ChromeNeonGlowKey, glow, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
 
         CABasicAnimation *flow = [CABasicAnimation animationWithKeyPath:@"locations"];
-        flow.fromValue = @[@0.0, @0.28, @0.72];
-        flow.toValue = @[@0.28, @0.72, @1.0];
+        flow.fromValue = @[@0.0, @0.28, @0.72, @1.0];
+        flow.toValue = @[@0.18, @0.48, @0.78, @1.0];
         flow.duration = 3.8;
         flow.repeatCount = HUGE_VALF;
         flow.autoreverses = YES;
@@ -146,8 +147,8 @@ static const void *ChromeLastSelectedItemKey = &ChromeLastSelectedItemKey;
         [border removeAnimationForKey:@"Chrome.NeonGradientFlow"];
     } else if (![border animationForKey:@"Chrome.NeonGradientFlow"]) {
         CABasicAnimation *flow = [CABasicAnimation animationWithKeyPath:@"locations"];
-        flow.fromValue = @[@0.0, @0.28, @0.72];
-        flow.toValue = @[@0.28, @0.72, @1.0];
+        flow.fromValue = @[@0.0, @0.28, @0.72, @1.0];
+        flow.toValue = @[@0.18, @0.48, @0.78, @1.0];
         flow.duration = 3.8;
         flow.repeatCount = HUGE_VALF;
         flow.autoreverses = YES;
