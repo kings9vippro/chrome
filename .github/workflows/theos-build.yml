@@ -32,6 +32,10 @@ jobs:
         uses: actions/checkout@v4
         with:
           ref: main
+        env:
+          GIT_CONFIG_COUNT: 1
+          GIT_CONFIG_KEY_0: init.defaultObjectFormat
+          GIT_CONFIG_VALUE_0: sha256
 
       - name: Select Xcode
         uses: maxim-lobanov/setup-xcode@v1
