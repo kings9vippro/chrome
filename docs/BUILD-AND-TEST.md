@@ -35,3 +35,13 @@ The current environment has inspected source and metadata but has not executed t
 The CHROME repository itself currently has no `.xcodeproj`, `.xcworkspace`, `Package.swift`, Theos `Makefile`, source tree or CI workflow. Xcode cannot build an application from this repository as it stands. The build steps above apply to the separate Vitrine upstream source after it is materialized and the required local Spotify input is supplied.
 
 No Xcode/Simulator screenshot, Theos build, IPA output or device result has been produced in this session. Do not treat source inspection or PR creation as build validation.
+
+
+## Vitrine Glass source import — 2027-01-01
+
+A selected source snapshot of Vitrine's redesigned Glass implementation and its supporting
+Core files has been added under `vendor/vitrine-glass/`, pinned to
+`18b0f82b35febab571b759fdc3b224884b145772`. The import includes the upstream GPL-3.0
+attribution and integration notes. It is not yet wired into a Chrome target; the remaining
+Vitrine-specific dependency closure and app call sites still need porting. No build result
+is claimed from this import.
