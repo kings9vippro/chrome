@@ -1,5 +1,6 @@
 #include "AutoMix/ChromeAutoMixPlanner.hpp"
 #include "Audio/ChromeAudioDiagnostics.hpp"
+#include "Audio/ChromeCrossfeedProcessor.hpp"
 #include "Runtime/ChromeFeatureRegistry.hpp"
 
 #include <cassert>
@@ -47,6 +48,18 @@ int main() {
     assert(finitePlan.valid);
     assert(std::isfinite(finitePlan.outgoingStartSeconds));
     assert(std::isfinite(finitePlan.energyDelta));
+
+    CrossfeedProcessor crossfeed;
+    assert(!crossfeed.configure(1000));
+    assert(!crossfeed.configure(48000, 100, 45));
+    assert(crossfeed.configure(48000));
+    float stereo[512] = {};
+    stereo[0] = 0.8f;
+    assert(crossfeed.process(stereo, 256));
+    for (float sample : stereo) assert(std::isfinite(sample));
+    assert(!crossfeed.process(nullptr, 1));
+    crossfeed.setEnabled(false);
+    assert(crossfeed.process(stereo, 256));
 
     AudioDiagnostics diagnostics;
     diagnostics.record(DiagnosticEvent::PlaybackStarted);
