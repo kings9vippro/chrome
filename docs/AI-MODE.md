@@ -45,4 +45,4 @@ Suggested sections:
 
 ## Current status
 
-The existing AI capabilities are confirmed in Vitrine source. A unified landing page has been implemented on `chrome/ai-listening-hub` (draft PR #10), with navigation and localization follow-up fixes on `chrome/ai-listening-polish` (draft PR #11). Both remain unmerged into Vitrine `main`. The page reuses existing engines; it does not implement the additional privacy controls, cancellation, cache management or integration tests described above. No build or device validation has been completed.
+The unified AI & Listening landing page, Lyrics summary/navigation fixes, 13-language strings and About developer attribution are consolidated in Vitrine draft PR #13. It routes to the existing AI DJ, Lyrics & translation, API provider keys and Listening statistics pages; it does not add a separate playlist-assistant entry or a second AI backend. The additional privacy controls, request cancellation, cache management and integration tests described above are not implemented by PR #13. PR #13 remains unmerged, and no Theos/Xcode build, CI or device validation has been completed.
