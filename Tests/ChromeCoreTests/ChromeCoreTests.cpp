@@ -65,6 +65,9 @@ int main() {
     assert(invalidProgress.outgoing == 1.0 && invalidProgress.incoming == 0.0);
 
     CrossfeedProcessor crossfeed;
+    float unconfiguredStereo[2] = {0.25f, -0.25f};
+    assert(!crossfeed.process(unconfiguredStereo, 1));
+    assert(crossfeed.process(unconfiguredStereo, 0));
     assert(!crossfeed.configure(1000));
     assert(!crossfeed.configure(48000, 100, 45));
     assert(crossfeed.configure(48000));
