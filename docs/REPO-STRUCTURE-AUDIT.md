@@ -1,51 +1,40 @@
-# CHROME repository structure audit
+# Chrome repository structure audit
 
 Updated: 2027-01-01
+Audited ref: main
+Audited commit: f3f695edc17a42b55a9c6e1952e17045bb536847e1dacb9baf3a67dc35efe42c
 
-## Scope inspected
+## Inventory
 
-Inspected the complete recursive Git tree of `kings9vippro/chrome` at `main`. GitHub reported 16 entries and `truncated=false`.
+The recursive Git tree was fetched from GitHub with `truncated=false`: 224 tree entries, including 180 tracked files. The tree includes:
+- root build and package manifests;
+- 5 ChromeCore C/C++ implementation files and their headers;
+- ChromeGlass UIKit component sources and headers;
+- Theos tweak, Logos hooks, package metadata and build manifest;
+- CMake/Swift/C++ tests and static validation scripts;
+- GitHub Actions workflows for core checks, Theos package build and manual IPA injection;
+- documentation, patch/provenance files and vendored dependencies.
 
-Tracked files:
-- `LICENSE`
-- `README.md`
-- `docs/AI-HUB-IMPLEMENTATION.md`
-- `docs/AI-MODE.md`
-- `docs/BUILD-AND-TEST.md`
-- `docs/COMPATIBILITY-9.2.8.md`
-- `docs/FEATURE-MERGE-MATRIX.md`
-- `docs/INTEGRATION-STATUS.md`
-- `docs/OVERLAY-REPAIR.md`
-- `docs/PERFORMANCE-HUD.md`
-- `docs/SOURCE-AUDIT.md`
-- `patches/0001-chrome-developer-credit.patch`
-- `upstream/README.md`
+Third-party and imported source snapshots are present under `vendor/`. Their presence in Git does not mean they are compiled into the active tweak. In particular, the Vitrine Playlist, Pixie and Glass snapshots are explicitly excluded from the current Theos source list because their dependency closures and Spotify-version compatibility are not established. Signalsmith Stretch is vendored but has no verified runtime adapter.
 
-The remaining three entries are the `docs`, `patches` and `upstream` directories.
+## Active build graph
 
-## Buildability findings
+- `CMakeLists.txt` builds ChromeCore and its C++ regression executable.
+- `Package.swift` builds ChromeCore, ChromeGlass and ChromeStorage package targets and the C++ test executable.
+- `theos/Makefile` builds the rootless Spotify tweak for arm64 and arm64e.
+- `scripts/build-ipa.sh` injects the resulting Debian tweak package into a supplied decrypted Spotify IPA.
+- `scripts/validate-repo.py` checks source registration, selected integration invariants and regression-test presence.
 
-No `.xcodeproj`, `.xcworkspace`, `Package.swift`, `project.yml`, Theos `Makefile`, Objective-C/Swift source tree, asset catalog, app target or GitHub Actions workflow was found in CHROME.
+## Latest verified build evidence
 
-Therefore:
-- Xcode cannot open/build CHROME as an application from this repository as it currently exists.
-- There is no CHROME UI here to render, screenshot or inspect in the iOS Simulator.
-- The patch targets files in the separate Vitrine upstream repository; it is not a self-contained CHROME implementation.
-- A real build requires the pinned Vitrine source, the correct local Spotify input and a supported macOS/Xcode/Theos environment.
+For commit `b62b948e5e9dcb5a1b0a04f3df144c3a8a4f396bb015ab63a23ac7519526c080`:
+- GitHub Actions run 53139912015: CMake/core and Swift package checks passed.
+- GitHub Actions run 53139912127: Theos rootless tweak build passed and produced the package artifact.
 
-## Upstream implementation status
+For the latest documentation-only commit `f3f695edc17a42b55a9c6e1952e17045bb536847e1dacb9baf3a67dc35efe42c`, build-checks run 53139920321 passed. The Theos source tree was unchanged from the successful Theos build above.
 
-Vitrine `main` is pinned at `18b0f82b35febab571b759fdc3b224884b145772`.
+## Boundaries
 
-The combined source change is in [Vitrine PR #13](https://github.com/kings9vippro/vitrine/pull/13), currently draft and unmerged. Earlier PRs #10, #11 and #12 were closed as superseded; no change has been merged to Vitrine `main`.
+This repository is a Theos tweak plus reusable source packages, not a conventional Xcode application project. No `.xcodeproj` or `.xcworkspace` is present. The IPA workflow has not been run with a user-provided IPA URL. No signing, installation, Spotify 9.2.8 runtime validation or real-device test is claimed.
 
-## Recommended release gates
-
-1. Materialize the exact upstream source revision and verify license/submodule provenance.
-2. Apply one narrowly scoped change at a time.
-3. Run `make check` and the upstream Theos build on macOS.
-4. Inspect the produced package and all architectures/dependencies.
-5. Test the actual target Spotify version on real devices and supported iOS versions.
-6. Only then merge the reviewed PR to upstream `main` and update CHROME's pinned source revision.
-
-Do not copy the upstream repository wholesale into CHROME or claim Xcode compatibility until a reproducible project/build target exists.
+The tree inventory is complete for the audited commit. It is not a claim that every line of every vendored upstream file has been semantically reviewed. Vendor snapshots require separate license, provenance, dependency-closure and compatibility review before activation.
