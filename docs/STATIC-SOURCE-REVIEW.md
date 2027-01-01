@@ -34,4 +34,6 @@ This is a source/configuration review of the current Git tree. It is not a compi
 - Device-test cold launch, four tab taps, horizontal and vertical scrolling, player gestures, playlist add, native Apple login, Reduce Motion, Low Power Mode and memory/frame-time.
 - Keep Spotify's native offline downloads and login intact unless a supported, documented integration point is established.
 
+A static validation script now checks Theos source paths, rootless/architecture declarations, identity inclusion, content swipe installation, and the single capsule animator. A dedicated Theos build workflow was added. Recent GitHub Actions runs were immediately cancelled, so no compiler or package success is claimed.
+
 No item in this document is marked passed unless its evidence is present in CI logs or a reproducible device test.
