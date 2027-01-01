@@ -32,7 +32,9 @@ bool CrossfeedProcessor::configure(std::uint32_t sampleRate, int cutoffHz, int f
 bool CrossfeedProcessor::process(float* interleavedStereo, std::size_t frames) noexcept {
     if (frames == 0) return true;
     if (!interleavedStereo || frames > static_cast<std::size_t>(INT_MAX)) return false;
-    if (!isEnabled()) return true;
+    // Do not pass an uninitialized bs2b state into the DSP library.
+    if (!state_) return false;
+    if (!enabled_) return true;
 
     bs2b_cross_feed_f(state_, interleavedStereo, static_cast<int>(frames));
     return true;
