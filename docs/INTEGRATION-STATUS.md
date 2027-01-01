@@ -7,13 +7,14 @@ Updated: 2027-01-01
 - CHROME `main` is a source/documentation workspace, not yet a buildable app or tweak project.
 - Vitrine latest reviewed `main` revision: `18b0f82b35febab571b759fdc3b224884b145772`.
 - Vitrine Glass source is vendored under `vendor/vitrine-glass/Sources`, with attribution and integration constraints documented.
-- Chrome-owned UIKit components are under `Sources/ChromeGlass`: `ChromeGlassView`, `ChromeGlassButton`, `ChromeGlassPillView`, `ChromeGlassCardView`, `ChromeGlassToolbar`, `ChromeGlassTabBar`, and `ChromeGlassSearchField`.
+- Chrome-owned UIKit components are under `Sources/ChromeGlass`: `ChromeGlassView`, `ChromeGlassButton`, `ChromeGlassPillView`, `ChromeGlassCardView`, `ChromeGlassToolbar`, `ChromeGlassTabBar`, and `ChromeGlassSearchField`, `ChromeGlassSwitch`, and `ChromeGlassSlider`.
 - The new button uses standard `UIControlEventTouchUpInside`, supports Dynamic Type and Reduce Motion, and delegates its material surface to `ChromeGlassView`.
 - The pill is a compact capsule surface with Dynamic Type and adjustable content insets.
 - `ChromeGlassCardView` provides a titled/subtitled glass card and a body container for app-owned content.
 - `ChromeGlassToolbar` provides title/subtitle plus leading and trailing accessory stacks.
 - `ChromeGlassTabBar` provides an equally distributed accessible selector and emits `UIControlEventValueChanged`.
 - `ChromeGlassSearchField` provides a glass-backed search input with a system glyph, clear button, Dynamic Type text, and exposed `UITextField` integration.
+- `ChromeGlassSwitch` and `ChromeGlassSlider` wrap native UIKit controls and forward `UIControlEventValueChanged` from the contained control.
 - The Chrome-owned controls use public UIKit APIs and do not require Spotify private class names or Logos hooks.
 - Consolidated AI & Listening and About attribution source changes are in Vitrine draft PR #13; they are not in Vitrine `main`.
 - Spotify 9.2.8 compatibility remains unverified. No Xcode/Theos compile, IPA packaging, signing, or device test has been completed.
