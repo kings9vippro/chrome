@@ -2,7 +2,7 @@
 
 Canonical upstream: https://github.com/kings9vippro/vitrine
 
-Pinned source revision reviewed for this integration: `984c25ef5273fecb7db65333c3788e5af6a29cf4`.
+Pinned Vitrine `main` revision reviewed for this integration: `18b0f82b35febab571b759fdc3b224884b145772`.
 
 To materialize the full upstream source locally:
 
