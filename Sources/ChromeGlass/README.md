@@ -11,6 +11,8 @@ Chrome-owned UIKit glass components, independent of Spotify's private view class
 - `ChromeGlassToolbar`: horizontal toolbar with title/subtitle and leading/trailing accessory stacks.
 - `ChromeGlassTabBar`: equally distributed tab selector that emits `UIControlEventValueChanged`.
 - `ChromeGlassSearchField`: glass-backed search input with a system search glyph, clear button, Dynamic Type, and a public `UITextField` for delegate/target integration.
+- `ChromeGlassSwitch`: glass container around the native accessible `UISwitch`, forwarding value-change events.
+- `ChromeGlassSlider`: glass container around the native accessible `UISlider`, forwarding value-change events and clamping its value range.
 
 ## Example
 
@@ -21,6 +23,8 @@ Chrome-owned UIKit glass components, independent of Spotify's private view class
 #import "ChromeGlassToolbar.h"
 #import "ChromeGlassTabBar.h"
 #import "ChromeGlassSearchField.h"
+#import "ChromeGlassSwitch.h"
+#import "ChromeGlassSlider.h"
 
 ChromeGlassButton *action = [[ChromeGlassButton alloc] initWithTitle:@"Play" cornerRadius:18.0];
 [action addTarget:self action:@selector(playTapped:) forControlEvents:UIControlEventTouchUpInside];
@@ -39,6 +43,12 @@ ChromeGlassTabBar *tabs = [[ChromeGlassTabBar alloc] initWithItems:@[@"Home", @"
 
 ChromeGlassSearchField *search = [[ChromeGlassSearchField alloc] initWithPlaceholder:@"Search your library" cornerRadius:18.0];
 search.textField.delegate = self; // Or attach editing targets to search.textField.
+
+ChromeGlassSwitch *toggle = [[ChromeGlassSwitch alloc] initWithOn:YES cornerRadius:18.0];
+[toggle addTarget:self action:@selector(toggleChanged:) forControlEvents:UIControlEventValueChanged];
+
+ChromeGlassSlider *volume = [[ChromeGlassSlider alloc] initWithMinimumValue:0.0 maximumValue:1.0 value:0.65 cornerRadius:18.0];
+[volume addTarget:self action:@selector(volumeChanged:) forControlEvents:UIControlEventValueChanged];
 ```
 
 ## Accessibility and behavior
@@ -49,6 +59,7 @@ search.textField.delegate = self; // Or attach editing targets to search.textFie
 - Text components use Dynamic Type-compatible preferred text styles.
 - Tab selection is exposed with the selected accessibility trait.
 - Search input exposes its underlying `UITextField` so the host can use standard editing delegates and events.
+- Switch and slider wrap native UIKit controls, preserving their platform accessibility behavior and standard value-change events.
 - Call `refreshMaterial` after an accessibility setting change if the host does not recreate the view.
 
 ## Build status
