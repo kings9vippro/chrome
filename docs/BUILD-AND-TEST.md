@@ -29,3 +29,9 @@ Never commit certificates, private keys, provisioning profiles, Apple ID credent
 ## Validation status
 
 The current environment has inspected source and metadata but has not executed the macOS/Theos build or installed the IPA on a device. Do not label the artifact production-ready until those checks pass.
+
+## CHROME repository buildability note — 2027-01-01
+
+The CHROME repository itself currently has no `.xcodeproj`, `.xcworkspace`, `Package.swift`, Theos `Makefile`, source tree or CI workflow. Xcode cannot build an application from this repository as it stands. The build steps above apply to the separate Vitrine upstream source after it is materialized and the required local Spotify input is supplied.
+
+No Xcode/Simulator screenshot, Theos build, IPA output or device result has been produced in this session. Do not treat source inspection or PR creation as build validation.
