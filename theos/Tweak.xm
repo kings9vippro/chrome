@@ -1,7 +1,14 @@
+%ctor {
+    @autoreleasepool {
+        NSLog(@"[%@] %@ — %@", CHROME_PRODUCT_NAME, CHROME_DEVELOPER_CREDIT, CHROME_BUILD_CHANNEL);
+    }
+}
+
 #import <UIKit/UIKit.h>
 #import <objc/runtime.h>
 #import "ChromeTabBarStyler.h"
 #import "ChromeTabGlyphView.h"
+#import "ChromeBuildIdentity.h"
 
 static const void *ChromeTabSwipeRecognizerKey = &ChromeTabSwipeRecognizerKey;
 static const void *ChromeTabItemConfiguredKey = &ChromeTabItemConfiguredKey;
