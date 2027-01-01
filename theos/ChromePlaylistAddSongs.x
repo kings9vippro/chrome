@@ -7,39 +7,47 @@
 static const void *ChromePlaylistAddGlassKey = &ChromePlaylistAddGlassKey;
 static const void *ChromePlaylistSearchGlassKey = &ChromePlaylistSearchGlassKey;
 
+static UIView *ChromeFindAddBox(UIView *root, NSUInteger depth) {
+    if (depth > 6) return nil;
+    for (UIView *child in root.subviews) {
+        if (fabs(child.bounds.size.width - 48.0) <= 2.0 &&
+            fabs(child.bounds.size.height - 48.0) <= 2.0) {
+            for (UIView *box in child.subviews) {
+                if ([box isMemberOfClass:UIView.class] &&
+                    fabs(box.bounds.size.width - child.bounds.size.width) <= 2.0 &&
+                    fabs(box.bounds.size.height - child.bounds.size.height) <= 2.0) return box;
+            }
+        }
+        UIView *nested = ChromeFindAddBox(child, depth + 1);
+        if (nested) return nested;
+    }
+    return nil;
+}
+
 static void ChromeStylePlaylistAddButton(UIView *row) {
     if (!row.window) return;
-    for (UIView *holder in row.subviews) {
-        if (fabs(holder.bounds.size.width - 48.0) > 2.0 ||
-            fabs(holder.bounds.size.height - 48.0) > 2.0) continue;
-        for (UIView *box in holder.subviews) {
-            if (![box isMemberOfClass:UIView.class]) continue;
-            if (fabs(box.bounds.size.width - 48.0) > 2.0 ||
-                fabs(box.bounds.size.height - 48.0) > 2.0) continue;
-            if (objc_getAssociatedObject(box, ChromePlaylistAddGlassKey)) return;
+    UIView *box = ChromeFindAddBox(row, 0);
+    if (!box || objc_getAssociatedObject(box, ChromePlaylistAddGlassKey)) return;
 
-            box.backgroundColor = UIColor.clearColor;
-            box.layer.cornerRadius = 13.0;
-            box.layer.cornerCurve = kCACornerCurveContinuous;
-            box.layer.borderWidth = 0.7;
-            box.layer.borderColor = [UIColor colorWithWhite:1.0 alpha:0.18].CGColor;
-            box.layer.shadowColor = [UIColor colorWithRed:0.55 green:0.82 blue:1.0 alpha:1.0].CGColor;
-            box.layer.shadowOpacity = 0.16;
-            box.layer.shadowRadius = 8.0;
-            box.layer.shadowOffset = CGSizeMake(0, 3);
-            UIVisualEffectView *glass = [[UIVisualEffectView alloc] initWithEffect:
-                [UIBlurEffect effectWithStyle:UIBlurEffectStyleSystemThinMaterial]];
-            glass.frame = box.bounds;
-            glass.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
-            glass.userInteractionEnabled = NO;
-            glass.layer.cornerRadius = 13.0;
-            glass.layer.cornerCurve = kCACornerCurveContinuous;
-            glass.clipsToBounds = YES;
-            [box insertSubview:glass atIndex:0];
-            objc_setAssociatedObject(box, ChromePlaylistAddGlassKey, glass, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
-            return;
-        }
-    }
+    box.backgroundColor = UIColor.clearColor;
+    box.layer.cornerRadius = 13.0;
+    box.layer.cornerCurve = kCACornerCurveContinuous;
+    box.layer.borderWidth = 0.7;
+    box.layer.borderColor = [UIColor colorWithWhite:1.0 alpha:0.18].CGColor;
+    box.layer.shadowColor = [UIColor colorWithRed:0.55 green:0.82 blue:1.0 alpha:1.0].CGColor;
+    box.layer.shadowOpacity = 0.16;
+    box.layer.shadowRadius = 8.0;
+    box.layer.shadowOffset = CGSizeMake(0, 3);
+    UIVisualEffectView *glass = [[UIVisualEffectView alloc] initWithEffect:
+        [UIBlurEffect effectWithStyle:UIBlurEffectStyleSystemThinMaterial]];
+    glass.frame = box.bounds;
+    glass.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+    glass.userInteractionEnabled = NO;
+    glass.layer.cornerRadius = 13.0;
+    glass.layer.cornerCurve = kCACornerCurveContinuous;
+    glass.clipsToBounds = YES;
+    [box insertSubview:glass atIndex:0];
+    objc_setAssociatedObject(box, ChromePlaylistAddGlassKey, glass, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
 }
 
 static void ChromeStyleAddSongsSearchBar(UIView *bar) {
