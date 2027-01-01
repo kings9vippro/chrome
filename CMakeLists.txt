@@ -9,7 +9,7 @@ add_library(ChromeCore STATIC
     Sources/ChromeCore/AutoMix/ChromeAutoMixPlanner.cpp
     Sources/ChromeCore/Audio/ChromeAudioDiagnostics.cpp
     Sources/ChromeCore/Audio/ChromeCrossfeedProcessor.cpp
-    vendor/audio-dsp/bs2b/src/bs2b.c
+    Sources/ChromeCore/Audio/ChromeBS2B.c
 )
 target_include_directories(ChromeCore PUBLIC Sources/ChromeCore vendor/audio-dsp/bs2b/src)
 target_compile_options(ChromeCore PRIVATE -Wall -Wextra -Wpedantic)
