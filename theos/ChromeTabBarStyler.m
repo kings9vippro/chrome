@@ -3,33 +3,231 @@
 #import <objc/runtime.h>
 #import <math.h>
 
-static const void *ChromeNeonBorderKey = &ChromeNeonBorderKey;
-static const void *ChromeNeonGlowKey = &ChromeNeonGlowKey;
+static const void *ChromeSnowControllerKey = &ChromeSnowControllerKey;
 static const void *ChromeLastSelectedItemKey = &ChromeLastSelectedItemKey;
 
+static UIImage *ChromeCreateSnowflakeImage(void) {
+    static UIImage *image;
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{
+        CGSize size = CGSizeMake(28.0, 28.0);
+        UIGraphicsBeginImageContextWithOptions(size, NO, 0.0);
+        CGContextRef context = UIGraphicsGetCurrentContext();
+        if (context) {
+            CGContextSetStrokeColorWithColor(context, [UIColor colorWithWhite:1.0 alpha:0.96].CGColor);
+            CGContextSetLineWidth(context, 1.35);
+            CGContextSetLineCap(context, kCGLineCapRound);
+            CGContextSetLineJoin(context, kCGLineJoinRound);
+
+            CGPoint center = CGPointMake(14.0, 14.0);
+            CGFloat outer = 10.8;
+            CGFloat branchStart = 6.1;
+            CGFloat branchLength = 3.2;
+            for (NSInteger arm = 0; arm < 6; arm++) {
+                CGFloat angle = (CGFloat)arm * (CGFloat)M_PI / 3.0;
+                CGFloat dx = cos(angle);
+                CGFloat dy = sin(angle);
+                CGPoint tip = CGPointMake(center.x + dx * outer, center.y + dy * outer);
+                CGContextMoveToPoint(context, center.x, center.y);
+                CGContextAddLineToPoint(context, tip.x, tip.y);
+
+                for (NSInteger side = -1; side <= 1; side += 2) {
+                    CGFloat branchAngle = angle + (CGFloat)side * (CGFloat)M_PI / 3.8;
+                    CGPoint branchOrigin = CGPointMake(center.x + dx * branchStart,
+                                                       center.y + dy * branchStart);
+                    CGPoint branchTip = CGPointMake(branchOrigin.x + cos(branchAngle) * branchLength,
+                                                    branchOrigin.y + sin(branchAngle) * branchLength);
+                    CGContextMoveToPoint(context, branchOrigin.x, branchOrigin.y);
+                    CGContextAddLineToPoint(context, branchTip.x, branchTip.y);
+                }
+            }
+            CGContextStrokePath(context);
+        }
+        image = UIGraphicsGetImageFromCurrentImageContext();
+        UIGraphicsEndImageContext();
+    });
+    return image;
+}
+
+static UIImage *ChromeCreateSnowDustImage(void) {
+    static UIImage *image;
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{
+        CGSize size = CGSizeMake(8.0, 8.0);
+        UIGraphicsBeginImageContextWithOptions(size, NO, 0.0);
+        CGContextRef context = UIGraphicsGetCurrentContext();
+        if (context) {
+            CGContextSetFillColorWithColor(context, [UIColor colorWithWhite:1.0 alpha:0.92].CGColor);
+            CGContextFillEllipseInRect(context, CGRectMake(2.0, 2.0, 4.0, 4.0));
+        }
+        image = UIGraphicsGetImageFromCurrentImageContext();
+        UIGraphicsEndImageContext();
+    });
+    return image;
+}
+
+static NSArray<CAEmitterCell *> *ChromeBuildSnowCells(void) {
+    static NSArray<CAEmitterCell *> *cells;
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{
+        CAEmitterCell *crystal = [CAEmitterCell emitterCell];
+        crystal.contents = (id)ChromeCreateSnowflakeImage().CGImage;
+        crystal.birthRate = 1.05;
+        crystal.lifetime = 4.8;
+        crystal.lifetimeRange = 1.0;
+        crystal.velocity = 13.0;
+        crystal.velocityRange = 8.0;
+        crystal.yAcceleration = 3.2;
+        crystal.emissionLongitude = (CGFloat)M_PI_2;
+        crystal.emissionRange = 0.30;
+        crystal.scale = 0.34;
+        crystal.scaleRange = 0.20;
+        crystal.spinRange = 0.42;
+        crystal.alphaRange = 0.18;
+        crystal.alphaSpeed = -0.08;
+
+        CAEmitterCell *powder = [CAEmitterCell emitterCell];
+        powder.contents = (id)ChromeCreateSnowDustImage().CGImage;
+        powder.birthRate = 3.2;
+        powder.lifetime = 4.0;
+        powder.lifetimeRange = 1.0;
+        powder.velocity = 17.0;
+        powder.velocityRange = 9.0;
+        powder.yAcceleration = 4.2;
+        powder.emissionLongitude = (CGFloat)M_PI_2;
+        powder.emissionRange = 0.42;
+        powder.scale = 0.55;
+        powder.scaleRange = 0.42;
+        powder.alphaRange = 0.24;
+        powder.alphaSpeed = -0.10;
+
+        CAEmitterCell *iceGlint = [CAEmitterCell emitterCell];
+        iceGlint.contents = (id)ChromeCreateSnowflakeImage().CGImage;
+        iceGlint.birthRate = 0.22;
+        iceGlint.lifetime = 2.6;
+        iceGlint.lifetimeRange = 0.7;
+        iceGlint.velocity = 7.0;
+        iceGlint.velocityRange = 4.0;
+        iceGlint.yAcceleration = 1.8;
+        iceGlint.emissionLongitude = (CGFloat)M_PI_2;
+        iceGlint.emissionRange = 0.55;
+        iceGlint.scale = 0.19;
+        iceGlint.scaleRange = 0.10;
+        iceGlint.spinRange = 0.7;
+        iceGlint.alphaRange = 0.15;
+        iceGlint.alphaSpeed = -0.24;
+
+        cells = @[crystal, powder, iceGlint];
+    });
+    return cells;
+}
+
+@interface ChromeSnowEffectController : NSObject
+@property (nonatomic, weak) UITabBar *tabBar;
+@property (nonatomic, strong) CAEmitterLayer *snowLayer;
+@property (nonatomic, strong) CAShapeLayer *snowCapLayer;
+- (instancetype)initWithTabBar:(UITabBar *)tabBar;
+- (void)layout;
+- (void)updateEnvironment;
+@end
+
+@implementation ChromeSnowEffectController
+
+- (instancetype)initWithTabBar:(UITabBar *)tabBar {
+    self = [super init];
+    if (!self) return nil;
+
+    _tabBar = tabBar;
+
+    _snowCapLayer = [CAShapeLayer layer];
+    _snowCapLayer.name = @"Chrome.Winter.SnowCap";
+    _snowCapLayer.fillColor = [UIColor colorWithWhite:1.0 alpha:0.58].CGColor;
+    _snowCapLayer.strokeColor = UIColor.clearColor.CGColor;
+    _snowCapLayer.shadowColor = UIColor.whiteColor.CGColor;
+    _snowCapLayer.shadowOffset = CGSizeMake(0.0, 1.0);
+    _snowCapLayer.shadowRadius = 3.0;
+    _snowCapLayer.shadowOpacity = 0.42;
+    [tabBar.layer addSublayer:_snowCapLayer];
+
+    _snowLayer = [CAEmitterLayer layer];
+    _snowLayer.name = @"Chrome.Winter.Snowfall";
+    _snowLayer.emitterShape = kCAEmitterLayerLine;
+    _snowLayer.emitterMode = kCAEmitterLayerSurface;
+    _snowLayer.renderMode = kCAEmitterLayerUnordered;
+    _snowLayer.emitterCells = ChromeBuildSnowCells();
+    _snowLayer.masksToBounds = YES;
+    _snowLayer.zPosition = 2.0;
+    [tabBar.layer addSublayer:_snowLayer];
+
+    NSNotificationCenter *center = NSNotificationCenter.defaultCenter;
+    [center addObserver:self selector:@selector(updateEnvironment) name:UIApplicationDidBecomeActiveNotification object:nil];
+    [center addObserver:self selector:@selector(updateEnvironment) name:UIApplicationWillResignActiveNotification object:nil];
+    [center addObserver:self selector:@selector(updateEnvironment) name:UIAccessibilityReduceMotionStatusDidChangeNotification object:nil];
+    [center addObserver:self selector:@selector(updateEnvironment) name:NSProcessInfoPowerStateDidChangeNotification object:nil];
+
+    [self layout];
+    [self updateEnvironment];
+    return self;
+}
+
+- (void)dealloc {
+    [NSNotificationCenter.defaultCenter removeObserver:self];
+}
+
+- (void)layout {
+    UITabBar *tabBar = self.tabBar;
+    if (!tabBar) return;
+
+    CGRect bounds = tabBar.bounds;
+    self.snowCapLayer.frame = bounds;
+    self.snowLayer.frame = bounds;
+    self.snowLayer.emitterPosition = CGPointMake(CGRectGetMidX(bounds), -1.0);
+    self.snowLayer.emitterSize = CGSizeMake(CGRectGetWidth(bounds), 1.0);
+
+    CGFloat width = CGRectGetWidth(bounds);
+    UIBezierPath *snowCap = [UIBezierPath bezierPath];
+    [snowCap moveToPoint:CGPointMake(0.0, 0.0)];
+    [snowCap addLineToPoint:CGPointMake(width, 0.0)];
+    [snowCap addLineToPoint:CGPointMake(width, 4.0)];
+    [snowCap addCurveToPoint:CGPointMake(width * 0.76, 3.0)
+               controlPoint1:CGPointMake(width * 0.94, 5.6)
+               controlPoint2:CGPointMake(width * 0.85, 1.1)];
+    [snowCap addCurveToPoint:CGPointMake(width * 0.48, 4.2)
+               controlPoint1:CGPointMake(width * 0.65, 4.5)
+               controlPoint2:CGPointMake(width * 0.57, 2.1)];
+    [snowCap addCurveToPoint:CGPointMake(width * 0.19, 3.1)
+               controlPoint1:CGPointMake(width * 0.37, 6.0)
+               controlPoint2:CGPointMake(width * 0.28, 1.4)];
+    [snowCap addCurveToPoint:CGPointMake(0.0, 4.5)
+               controlPoint1:CGPointMake(width * 0.10, 5.7)
+               controlPoint2:CGPointMake(width * 0.04, 3.4)];
+    [snowCap closePath];
+    self.snowCapLayer.path = snowCap.CGPath;
+    self.snowCapLayer.shadowPath = snowCap.CGPath;
+}
+
+- (void)updateEnvironment {
+    UITabBar *tabBar = self.tabBar;
+    BOOL shouldAnimate = tabBar.window != nil &&
+        UIApplication.sharedApplication.applicationState == UIApplicationStateActive &&
+        !UIAccessibilityIsReduceMotionEnabled() &&
+        !NSProcessInfo.processInfo.isLowPowerModeEnabled;
+    self.snowLayer.birthRate = shouldAnimate ? 1.0 : 0.0;
+}
+
+@end
+
 @interface ChromeTabBarStyler ()
-+ (void)updateNeonOutlineForTabBar:(UITabBar *)tabBar;
 + (void)animateSelectionIfNeededForTabBar:(UITabBar *)tabBar;
 @end
 
 @implementation ChromeTabBarStyler
 
-+ (UIColor *)neonCyanForTraits:(UITraitCollection *)traits {
-    return traits.userInterfaceStyle == UIUserInterfaceStyleDark
-        ? [UIColor colorWithRed:0.25 green:0.88 blue:1.0 alpha:1.0]
-        : [UIColor colorWithRed:0.05 green:0.48 blue:0.72 alpha:1.0];
-}
-
-+ (UIColor *)neonVioletForTraits:(UITraitCollection *)traits {
-    return traits.userInterfaceStyle == UIUserInterfaceStyleDark
-        ? [UIColor colorWithRed:0.56 green:0.42 blue:1.0 alpha:1.0]
-        : [UIColor colorWithRed:0.36 green:0.27 blue:0.78 alpha:1.0];
-}
-
-+ (UIColor *)neonPinkForTraits:(UITraitCollection *)traits {
-    return traits.userInterfaceStyle == UIUserInterfaceStyleDark
-        ? [UIColor colorWithRed:1.0 green:0.28 blue:0.68 alpha:1.0]
-        : [UIColor colorWithRed:0.72 green:0.12 blue:0.43 alpha:1.0];
++ (UIColor *)winterAccentForTraits:(UITraitCollection *)traits {
+    if (traits.userInterfaceStyle == UIUserInterfaceStyleDark) {
+        return [UIColor colorWithRed:0.76 green:0.91 blue:1.0 alpha:1.0];
+    }
+    return [UIColor colorWithRed:0.22 green:0.48 blue:0.68 alpha:1.0];
 }
 
 + (void)applyToTabBar:(UITabBar *)tabBar {
@@ -47,14 +245,14 @@ static const void *ChromeLastSelectedItemKey = &ChromeLastSelectedItemKey;
                     ? UIColor.blackColor : UIColor.systemBackgroundColor;
             }
             return traits.userInterfaceStyle == UIUserInterfaceStyleDark
-                ? [UIColor colorWithWhite:0.055 alpha:0.90]
-                : [UIColor colorWithWhite:0.97 alpha:0.92];
+                ? [UIColor colorWithWhite:0.055 alpha:0.86]
+                : [UIColor colorWithWhite:0.96 alpha:0.88];
         }];
         appearance.shadowColor = UIColor.clearColor;
     });
 
     UIColor *active = [UIColor colorWithDynamicProvider:^UIColor *(UITraitCollection *traits) {
-        return [self neonCyanForTraits:traits];
+        return [self winterAccentForTraits:traits];
     }];
     UIColor *inactive = [UIColor secondaryLabelColor];
     NSArray<UITabBarItemAppearance *> *itemAppearances = @[
@@ -79,82 +277,17 @@ static const void *ChromeLastSelectedItemKey = &ChromeLastSelectedItemKey;
     tabBar.translucent = YES;
     tabBar.layer.cornerRadius = 20.0;
     tabBar.layer.cornerCurve = kCACornerCurveContinuous;
-    // Keep the glow visible outside the bar; the border itself is clipped by its own mask.
-    tabBar.layer.masksToBounds = NO;
-    tabBar.clipsToBounds = NO;
+    tabBar.layer.masksToBounds = YES;
+    tabBar.clipsToBounds = YES;
 
-    [self updateNeonOutlineForTabBar:tabBar];
+    ChromeSnowEffectController *controller = objc_getAssociatedObject(tabBar, ChromeSnowControllerKey);
+    if (!controller) {
+        controller = [[ChromeSnowEffectController alloc] initWithTabBar:tabBar];
+        objc_setAssociatedObject(tabBar, ChromeSnowControllerKey, controller, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+    }
+    [controller layout];
+    [controller updateEnvironment];
     [self animateSelectionIfNeededForTabBar:tabBar];
-}
-
-+ (void)updateNeonOutlineForTabBar:(UITabBar *)tabBar {
-    CAGradientLayer *border = objc_getAssociatedObject(tabBar, ChromeNeonBorderKey);
-    CAShapeLayer *glow = objc_getAssociatedObject(tabBar, ChromeNeonGlowKey);
-    if (!border) {
-        border = [CAGradientLayer layer];
-        border.name = @"Chrome.NeonGradientOutline";
-        border.startPoint = CGPointMake(0.0, 0.15);
-        border.endPoint = CGPointMake(1.0, 0.85);
-
-        CAShapeLayer *mask = [CAShapeLayer layer];
-        mask.fillColor = UIColor.clearColor.CGColor;
-        mask.strokeColor = UIColor.whiteColor.CGColor;
-        mask.lineWidth = 1.35;
-        border.mask = mask;
-        [tabBar.layer addSublayer:border];
-        objc_setAssociatedObject(tabBar, ChromeNeonBorderKey, border, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
-
-        glow = [CAShapeLayer layer];
-        glow.name = @"Chrome.NeonOutlineGlow";
-        glow.fillColor = UIColor.clearColor.CGColor;
-        glow.lineWidth = 1.15;
-        glow.shadowOffset = CGSizeZero;
-        glow.shadowRadius = 8.0;
-        glow.shadowOpacity = 0.58;
-        [tabBar.layer insertSublayer:glow below:border];
-        objc_setAssociatedObject(tabBar, ChromeNeonGlowKey, glow, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
-
-        CABasicAnimation *flow = [CABasicAnimation animationWithKeyPath:@"locations"];
-        flow.fromValue = @[@0.0, @0.28, @0.72, @1.0];
-        flow.toValue = @[@0.18, @0.48, @0.78, @1.0];
-        flow.duration = 3.8;
-        flow.repeatCount = HUGE_VALF;
-        flow.autoreverses = YES;
-        flow.timingFunction = [CAMediaTimingFunction functionWithName:kCAMediaTimingFunctionEaseInEaseOut];
-        [border addAnimation:flow forKey:@"Chrome.NeonGradientFlow"];
-    }
-
-    CGRect bounds = tabBar.bounds;
-    border.frame = bounds;
-    glow.frame = bounds;
-    CGRect outlineRect = CGRectInset(bounds, 1.25, 1.25);
-    UIBezierPath *path = [UIBezierPath bezierPathWithRoundedRect:outlineRect
-                                                   cornerRadius:MAX(12.0, tabBar.layer.cornerRadius - 1.0)];
-    CAShapeLayer *mask = (CAShapeLayer *)border.mask;
-    mask.frame = border.bounds;
-    mask.path = path.CGPath;
-    glow.path = path.CGPath;
-
-    UIColor *cyan = [self neonCyanForTraits:tabBar.traitCollection];
-    UIColor *violet = [self neonVioletForTraits:tabBar.traitCollection];
-    UIColor *pink = [self neonPinkForTraits:tabBar.traitCollection];
-    border.colors = @[(id)cyan.CGColor, (id)violet.CGColor, (id)pink.CGColor, (id)cyan.CGColor];
-    glow.strokeColor = cyan.CGColor;
-    glow.shadowColor = cyan.CGColor;
-    glow.opacity = UIAccessibilityIsReduceTransparencyEnabled() ? 0.35 : 0.82;
-
-    if (UIAccessibilityIsReduceMotionEnabled()) {
-        [border removeAnimationForKey:@"Chrome.NeonGradientFlow"];
-    } else if (![border animationForKey:@"Chrome.NeonGradientFlow"]) {
-        CABasicAnimation *flow = [CABasicAnimation animationWithKeyPath:@"locations"];
-        flow.fromValue = @[@0.0, @0.28, @0.72, @1.0];
-        flow.toValue = @[@0.18, @0.48, @0.78, @1.0];
-        flow.duration = 3.8;
-        flow.repeatCount = HUGE_VALF;
-        flow.autoreverses = YES;
-        flow.timingFunction = [CAMediaTimingFunction functionWithName:kCAMediaTimingFunctionEaseInEaseOut];
-        [border addAnimation:flow forKey:@"Chrome.NeonGradientFlow"];
-    }
 }
 
 + (void)collectImageViewsInView:(UIView *)view into:(NSMutableArray<UIImageView *> *)result {
@@ -196,28 +329,21 @@ static const void *ChromeLastSelectedItemKey = &ChromeLastSelectedItemKey;
     }
     if (!target || bestDistance > CGRectGetWidth(tabBar.bounds) / MAX(2.0, (CGFloat)items.count)) return;
 
-    [target.layer removeAllAnimations];
-    target.layer.shadowColor = [self neonCyanForTraits:tabBar.traitCollection].CGColor;
-    target.layer.shadowRadius = 7.0;
-    target.layer.shadowOpacity = UIAccessibilityIsReduceTransparencyEnabled() ? 0.0 : 0.72;
-    target.layer.shadowOffset = CGSizeZero;
-
+    [target.layer removeAnimationForKey:@"Chrome.Winter.Selection"];
     if (UIAccessibilityIsReduceMotionEnabled()) {
         target.transform = CGAffineTransformIdentity;
         return;
     }
 
-    target.transform = CGAffineTransformMakeScale(0.78, 0.78);
-    [UIView animateWithDuration:0.34
+    target.transform = CGAffineTransformMakeScale(0.84, 0.84);
+    [UIView animateWithDuration:0.32
                           delay:0.0
-         usingSpringWithDamping:0.48
-          initialSpringVelocity:0.75
+         usingSpringWithDamping:0.56
+          initialSpringVelocity:0.65
                         options:UIViewAnimationOptionBeginFromCurrentState | UIViewAnimationOptionAllowUserInteraction
                      animations:^{
         target.transform = CGAffineTransformIdentity;
-    } completion:^(BOOL finished) {
-        target.layer.shadowOpacity = 0.0;
-    }];
+    } completion:nil];
 }
 
 @end
