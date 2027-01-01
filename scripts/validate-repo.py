@@ -15,22 +15,23 @@ def read(relative):
     return path.read_text(encoding="utf-8")
 
 makefile = read("theos/Makefile")
-archs = re.search(r"^ARCHS\\s*=\\s*(.+)$", makefile, re.MULTILINE)
+archs = re.search(r"^ARCHS\s*=\s*(.+)$", makefile, re.MULTILINE)
 if not archs or not {"arm64", "arm64e"}.issubset(set(archs.group(1).split())):
     errors.append("Theos ARCHS must include arm64 and arm64e.")
 if "THEOS_PACKAGE_SCHEME = rootless" not in makefile:
     errors.append("Theos rootless package scheme is missing.")
 
-files_line = re.search(r"^ChromeSpotifyGlass_FILES\\s*=\\s*(.+)$", makefile, re.MULTILINE)
+files_line = re.search(r"^ChromeSpotifyGlass_FILES\s*=\s*(.+)$", makefile, re.MULTILINE)
+theos_sources = files_line.group(1).split() if files_line else []
 if not files_line:
     errors.append("ChromeSpotifyGlass_FILES is missing.")
 else:
-    for item in files_line.group(1).split():
+    for item in theos_sources:
         if not (ROOT / "theos" / item).resolve().is_file():
             errors.append(f"Missing Theos source listed in Makefile: {item}")
 
 cmake = read("CMakeLists.txt")
-cmake_sources = re.findall(r"^\\s+(Sources/[^\\s)]+\\.(?:cpp|c))\\s*$", cmake, re.MULTILINE)
+cmake_sources = re.findall(r"^\s+(Sources/[^\s)]+\.(?:cpp|c))\s*$", cmake, re.MULTILINE)
 if not cmake_sources:
     errors.append("CMakeLists.txt declares no ChromeCore source files.")
 for item in cmake_sources:
@@ -44,7 +45,8 @@ for required in (
 ):
     if required not in cmake_sources:
         errors.append(f"Required audio source is not registered with CMake: {required}")
-    if required.replace("Sources/", "../Sources/") not in files_line.group(1) if files_line else True:
+    theos_path = required.replace("Sources/", "../Sources/")
+    if theos_path not in theos_sources:
         errors.append(f"Required audio source is not registered with Theos: {required}")
 
 tweak = read("theos/Tweak.xm")
