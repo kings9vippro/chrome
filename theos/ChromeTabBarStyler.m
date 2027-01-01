@@ -219,8 +219,16 @@ static NSArray<CAEmitterCell *> *ChromeBuildSnowCells(void) {
             capsuleWidth,
             capsuleHeight
         );
-        self.selectionLayer.frame = capsuleFrame;
-        self.selectionLayer.path = [UIBezierPath bezierPathWithRoundedRect:self.selectionLayer.bounds cornerRadius:capsuleHeight * 0.5].CGPath;
+        if (!self.selectionLayer.path) {
+            self.selectionLayer.frame = capsuleFrame;
+            self.selectionLayer.path = [UIBezierPath bezierPathWithRoundedRect:self.selectionLayer.bounds cornerRadius:capsuleHeight * 0.5].CGPath;
+        } else if (fabs(CGRectGetWidth(self.selectionLayer.bounds) - capsuleWidth) > 0.5 ||
+                   fabs(CGRectGetHeight(self.selectionLayer.bounds) - capsuleHeight) > 0.5) {
+            self.selectionLayer.frame = CGRectMake(CGRectGetMinX(self.selectionLayer.frame),
+                                                   (CGRectGetHeight(bounds) - capsuleHeight) * 0.5,
+                                                   capsuleWidth, capsuleHeight);
+            self.selectionLayer.path = [UIBezierPath bezierPathWithRoundedRect:self.selectionLayer.bounds cornerRadius:capsuleHeight * 0.5].CGPath;
+        }
     }
 
     self.snowCapLayer.frame = bounds;
@@ -361,6 +369,34 @@ static NSArray<CAEmitterCell *> *ChromeBuildSnowCells(void) {
 
     NSUInteger index = [items indexOfObjectIdenticalTo:selected];
     if (index == NSNotFound) return;
+
+    ChromeSnowEffectController *controller = objc_getAssociatedObject(tabBar, ChromeSnowControllerKey);
+    CAShapeLayer *capsule = controller.selectionLayer;
+    if (capsule) {
+        CGFloat slotWidth = CGRectGetWidth(tabBar.bounds) / (CGFloat)items.count;
+        CGFloat capsuleWidth = MAX(42.0, slotWidth - 10.0);
+        CGFloat capsuleHeight = 48.0;
+        CGRect targetFrame = CGRectMake(
+            slotWidth * (CGFloat)index + (slotWidth - capsuleWidth) * 0.5,
+            (CGRectGetHeight(tabBar.bounds) - capsuleHeight) * 0.5,
+            capsuleWidth,
+            capsuleHeight
+        );
+        CGRect oldFrame = capsule.frame;
+        capsule.frame = targetFrame;
+        capsule.path = [UIBezierPath bezierPathWithRoundedRect:capsule.bounds cornerRadius:capsuleHeight * 0.5].CGPath;
+        if (!UIAccessibilityIsReduceMotionEnabled() && !CGRectIsEmpty(oldFrame)) {
+            CASpringAnimation *slide = [CASpringAnimation animationWithKeyPath:@"position"];
+            slide.fromValue = [NSValue valueWithCGPoint:CGPointMake(CGRectGetMidX(oldFrame), CGRectGetMidY(oldFrame))];
+            slide.toValue = [NSValue valueWithCGPoint:CGPointMake(CGRectGetMidX(targetFrame), CGRectGetMidY(targetFrame))];
+            slide.damping = 22.0;
+            slide.stiffness = 190.0;
+            slide.mass = 1.0;
+            slide.initialVelocity = 0.0;
+            slide.duration = slide.settlingDuration;
+            [capsule addAnimation:slide forKey:@"Chrome.Winter.CapsuleSlide"];
+        }
+    }
 
     NSMutableArray<UIImageView *> *icons = [NSMutableArray array];
     [self collectImageViewsInView:tabBar into:icons];
