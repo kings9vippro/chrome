@@ -52,6 +52,6 @@ The link is not a RipChroma-modified IPA. It is not possible to recover a tweak'
 
 ## CHROME repository follow-up audit — 2027-01-01
 
-The full CHROME tree was rechecked. It contains documentation and a developer-credit patch only; no app source, Xcode project/workspace, Swift package, Theos Makefile or CI workflow exists in this repository. The AI & Listening changes remain in Vitrine draft PRs #10 and #11. A separate developer-credit change is in Vitrine draft PR #12. None is merged into Vitrine `main`.
+The full CHROME tree was rechecked. It contains documentation and a patch workspace only; no app source, Xcode project/workspace, Swift package, Theos Makefile or CI workflow exists in this repository. The combined AI & Listening, localization and developer-credit changes are in Vitrine draft PR #13. Earlier PRs #10, #11 and #12 were closed as superseded; none of these changes is merged into Vitrine `main`.
 
 See [REPO-STRUCTURE-AUDIT.md](REPO-STRUCTURE-AUDIT.md) for the complete tracked-file inventory and buildability findings.
