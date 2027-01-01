@@ -149,6 +149,23 @@ static void ChromeInstallTabSwipe(UITabBarController *controller) {
     objc_setAssociatedObject(controller, ChromeTabSwipeRecognizerKey, @[left, right], OBJC_ASSOCIATION_RETAIN_NONATOMIC);
 }
 
+// Keep custom vector glyphs and the snow capsule synchronized with selection changes,
+// even when UIKit changes the selected item without triggering a controller layout pass.
+%hook UITabBar
+
+- (void)setSelectedItem:(UITabBarItem *)selectedItem {
+    %orig;
+    __weak UITabBar *weakBar = self;
+    dispatch_async(dispatch_get_main_queue(), ^{
+        UITabBar *bar = weakBar;
+        if (!bar || !bar.window) return;
+        [ChromeTabBarStyler applyToTabBar:bar];
+        ChromeUpdateTabGlyphs(bar);
+    });
+}
+
+%end
+
 // Preserve Spotify's native controller and its navigation stacks.
 // Apply the four-tab labels/icons only when the host exposes exactly four items.
 %hook UITabBarController
