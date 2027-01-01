@@ -2,8 +2,8 @@ Package: com.kings9vippro.chromespotifyglass
 Name: Chrome Spotify Glass
 Version: 0.2.0
 Architecture: iphoneos-arm64
-Description: Chrome Spotify Glass — developed by Anh Khôi (@hawkpull). Floating winter glass navigation and adaptive Spotify UI styling.
-Maintainer: Anh Khôi (@hawkpull)
-Author: Anh Khôi (@hawkpull)
+Description: Chrome Spotify Glass — developed by Anh Khôi. Floating winter glass navigation and adaptive Spotify UI styling.
+Maintainer: Anh Khôi
+Author: Anh Khôi
 Section: Tweaks
 Depends: mobilesubstrate
