@@ -1,11 +1,23 @@
 # Build and integration guide
 
-## What this repository can build today
+## Available build targets
 
-The repository now has two build entry points:
+The repository has three distinct build paths:
 
-- `CMakeLists.txt` builds the portable C++17 `ChromeCore` library and its unit-test executable. It does not compile UIKit or Vitrine sources.
-- `Package.swift` declares Swift Package Manager library targets for `ChromeCore`, `ChromeGlass`, and `ChromeStorage`. These are source libraries, not an installable Spotify app or tweak.
+- **Theos tweak** (`theos/Makefile`): builds the rootless Spotify UI tweak for arm64/arm64e, iOS 16.1+, filtered to `com.spotify.client`. It is a tweak package, not a re-signed IPA.
+- **CMake** (`CMakeLists.txt`): builds the portable C++17 `ChromeCore` library and unit-test executable. It does not compile UIKit or Vitrine sources.
+- **Swift Package Manager** (`Package.swift`): declares `ChromeCore`, `ChromeGlass`, and `ChromeStorage` source-library targets. These are not an installable Spotify app.
+
+## Theos: rootless tweak package
+
+Install Theos and a compatible iOS SDK/toolchain on macOS or Linux, then:
+
+```sh
+cd theos
+make clean package
+```
+
+The package metadata is in `theos/control`; bundle filtering is in `theos/ChromeSpotifyGlass.plist`. The current navigation implementation only activates when the target exposes UIKit `UITabBarController` with exactly four tab items. It applies the four requested labels/icons and a horizontal swipe gesture to the tab bar while preserving the host controllers. It does **not** replace the fourth tab's underlying Spotify view controller with a new Chrome Create/Design screen; that needs a verified and deliberately implemented screen integration, not a title/icon rename.
 
 ## CMake: portable core
 
@@ -26,26 +38,30 @@ swift package describe
 swift build --target ChromeCore
 swift build --target ChromeGlass
 swift build --target ChromeStorage
-swift test
+swift run ChromeCoreTests
 ```
 
 `ChromeStorage` resolves only an App Group identifier explicitly supplied by the host app. The final signed app must possess the corresponding entitlement. The package does not create or grant entitlements.
 
-## What is still required before an IPA can be built
+## What is still required before a complete mod IPA
 
-This repository is not yet a complete Xcode application or Theos tweak project. The following work remains intentionally unclaimed:
+The Theos tweak target exists, but this repository does not yet automate a complete personal IPA build/injection/signing pipeline. Remaining work:
 
-1. A real host target (`.xcodeproj`/`.xcworkspace` or a correctly configured Theos project) and its source entry point.
-2. A target-specific integration layer connecting Chrome-owned UI and core modules to verified host-app lifecycle and playback interfaces. No Spotify private selectors or hooks should be guessed from binary strings.
-3. A Vitrine dependency-closure and adaptation pass. `vendor/vitrine-glass` is a GPL-3.0 migration snapshot; its Logos `.x` files and app-coupled hooks are not compiled by the current package targets.
-4. App resources, asset catalogs, Info.plist settings, supported architectures, deployment target, linker/framework settings and packaging configuration for the chosen host target.
-5. A real signing configuration supplied by the developer: team, bundle identifier, provisioning profile and any legitimately owned entitlements. No signing secrets or vendor credentials belong in this repository.
-6. Device/simulator validation on the intended iOS versions, including Reduce Transparency, light/dark appearance, memory, lifecycle and crash testing.
+1. Inspect Spotify 9.2.8's actual live navigation hierarchy on the target device. If it does not use `UITabBarController`, the current tab hook will not attach.
+2. Implement the actual fourth Create/Design screen and its actions, not just a tab title/icon. Define safe integration with Spotify's existing controllers and preserve playback/navigation state.
+3. Verify tab swipe gesture arbitration against Spotify's horizontal carousels and mini-player interactions. The current gesture is restricted to the tab bar itself, but still requires on-device validation.
+4. Test safe-area layout, mini-player overlap, rotation, Dynamic Type, VoiceOver, Reduce Transparency, light/dark appearance, memory, lifecycle and crash behavior.
+5. Add a reproducible injection and re-sign script for a legally obtained IPA using the developer's own signing identity. Signing certificates, provisioning profiles, private entitlements and credentials must stay outside Git.
+6. Run a real Theos package build and CI tests. No successful package build or device test is claimed until logs confirm it.
+
+## Vitrine provenance boundary
+
+`vendor/vitrine-glass` is a GPL-3.0 migration snapshot. Its Logos `.x` files and app-coupled hooks are not automatically compiled by the current targets. A dependency-closure and adaptation pass is required before adding those sources to the tweak.
 
 ## RipChroma provenance boundary
 
-The inspected IPA provides compiled dylibs, not their original C/C++/Rust/Swift source projects. The ChromeCore modules are clean, app-independent implementations of selected safe behaviours; they are not decompilations or binary-identical replacements. The premium/ad-gate patching dylib is not part of this build.
+The inspected IPA provides compiled dylibs, not their original C/C++/Rust/Swift source projects. ChromeCore modules are clean, app-independent implementations of selected safe behaviours; they are not decompilations or binary-identical replacements. Premium/ad-gate bypass code is not part of this build.
 
 ## CI
 
-`.github/workflows/ci.yml` runs the portable CMake build/tests and the Swift package core tests on macOS. A green CI run is required before describing those checks as passed. It does not produce or sign an IPA.
+`.github/workflows/ci.yml` runs the portable CMake build/tests and Swift package core tests on macOS. A green CI run is required before describing those checks as passed. It does not produce or sign an IPA.
