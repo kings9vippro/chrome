@@ -6,6 +6,7 @@ on:
     paths:
       - "theos/**"
       - "Sources/**"
+      - "vendor/audio-dsp/**"
       - "scripts/validate-repo.py"
       - ".github/workflows/theos-build.yml"
   pull_request:
@@ -19,9 +20,13 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   build-tweak:
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - name: Checkout Chrome
         uses: actions/checkout@v4

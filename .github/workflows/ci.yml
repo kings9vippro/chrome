@@ -5,9 +5,13 @@ on:
   pull_request:
   workflow_dispatch:
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   core-cmake:
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
       - name: Static repository validation
@@ -19,7 +23,7 @@ jobs:
       - name: Test
         run: ctest --test-dir build --output-on-failure
   ios-package:
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
       - name: Build ChromeCore package target

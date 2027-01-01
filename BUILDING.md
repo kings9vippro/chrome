@@ -64,4 +64,4 @@ The inspected IPA provides compiled dylibs, not their original C/C++/Rust/Swift 
 
 ## CI
 
-`.github/workflows/ci.yml` runs the portable CMake build/tests and Swift package core tests on macOS. `.github/workflows/build-ipa.yml` is a manually dispatched IPA injection workflow. A green run is required before describing a package or IPA build as passed. The workflow does not store or use personal signing credentials.
+`.github/workflows/ci.yml` runs the portable CMake build/tests and Swift package core tests on macOS 15. GitHub Actions retired the macOS 14 runner image on November 2, 2026; the workflows now target macOS 15. `.github/workflows/build-ipa.yml` is a manually dispatched IPA injection workflow. A green run is required before describing a package or IPA build as passed. The workflow does not store or use personal signing credentials.
