@@ -1,6 +1,7 @@
 #include "AutoMix/ChromeAutoMixPlanner.hpp"
 #include "Audio/ChromeAudioDiagnostics.hpp"
 #include "Audio/ChromeCrossfeedProcessor.hpp"
+#include "Audio/ChromeTransitionEnvelope.hpp"
 #include "Runtime/ChromeFeatureRegistry.hpp"
 
 #include <cassert>
@@ -48,6 +49,20 @@ int main() {
     assert(finitePlan.valid);
     assert(std::isfinite(finitePlan.outgoingStartSeconds));
     assert(std::isfinite(finitePlan.energyDelta));
+
+    const auto linearStart = TransitionEnvelope::gains(0.0, TransitionCurve::Linear);
+    const auto linearEnd = TransitionEnvelope::gains(1.0, TransitionCurve::Linear);
+    assert(std::abs(linearStart.outgoing - 1.0) < 1e-9 && linearStart.incoming == 0.0);
+    assert(linearEnd.outgoing == 0.0 && std::abs(linearEnd.incoming - 1.0) < 1e-9);
+    const auto equalPower = TransitionEnvelope::gains(0.5, TransitionCurve::EqualPower);
+    assert(std::abs(equalPower.outgoing - equalPower.incoming) < 1e-9);
+    assert(std::abs(equalPower.outgoing * equalPower.outgoing + equalPower.incoming * equalPower.incoming - 1.0) < 1e-9);
+    const auto smoothMid = TransitionEnvelope::gains(0.5, TransitionCurve::SmoothStep);
+    assert(std::abs(smoothMid.outgoing - 0.5) < 1e-9 && std::abs(smoothMid.incoming - 0.5) < 1e-9);
+    const auto clamped = TransitionEnvelope::gains(2.0, TransitionCurve::Linear);
+    assert(clamped.outgoing == 0.0 && clamped.incoming == 1.0);
+    const auto invalidProgress = TransitionEnvelope::gains(std::numeric_limits<double>::quiet_NaN(), TransitionCurve::Linear);
+    assert(invalidProgress.outgoing == 1.0 && invalidProgress.incoming == 0.0);
 
     CrossfeedProcessor crossfeed;
     assert(!crossfeed.configure(1000));
