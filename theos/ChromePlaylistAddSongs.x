@@ -8,10 +8,23 @@ static const void *ChromePlaylistAddGlassKey = &ChromePlaylistAddGlassKey;
 static const void *ChromePlaylistSearchGlassKey = &ChromePlaylistSearchGlassKey;
 static const void *ChromePlaylistAccessibilityObserverKey = &ChromePlaylistAccessibilityObserverKey;
 
+@interface ChromePlaylistAccessibilityObserver : NSObject
+@property (nonatomic, strong) id token;
+@end
+
+@implementation ChromePlaylistAccessibilityObserver
+- (void)dealloc {
+    if (self.token) {
+        [NSNotificationCenter.defaultCenter removeObserver:self.token];
+    }
+}
+@end
+
 static void ChromeObserveGlassAccessibility(UIView *host, UIVisualEffectView *glass) {
     __weak UIView *weakHost = host;
     __weak UIVisualEffectView *weakGlass = glass;
-    id observer = [NSNotificationCenter.defaultCenter
+    ChromePlaylistAccessibilityObserver *observer = [ChromePlaylistAccessibilityObserver new];
+    observer.token = [NSNotificationCenter.defaultCenter
         addObserverForName:UIAccessibilityReduceTransparencyStatusDidChangeNotification
         object:nil
         queue:NSOperationQueue.mainQueue
