@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Static repository checks for Chrome build manifests and tweak integration."""
 from pathlib import Path
+import plistlib
 import re
 import sys
 
@@ -66,6 +67,33 @@ if "ChromeTabSwipeCoordinator" not in tweak:
 elif "[controller.view addGestureRecognizer:left]" not in tweak or "[controller.view addGestureRecognizer:right]" not in tweak:
     errors.append("Horizontal tab swipes are not attached to the content view.")
 
+# Keep the injected bundle filter and Debian package identity in sync.
+filter_path = ROOT / "theos" / "ChromeSpotifyGlass.plist"
+if filter_path.is_file():
+    try:
+        with filter_path.open("rb") as stream:
+            tweak_filter = plistlib.load(stream)
+        bundles = tweak_filter.get("Filter", {}).get("Bundles", [])
+        if bundles != ["com.spotify.client"]:
+            errors.append(f"Tweak bundle filter must target only com.spotify.client; found {bundles!r}.")
+    except (OSError, plistlib.InvalidFileException, AttributeError) as error:
+        errors.append(f"Invalid ChromeSpotifyGlass.plist: {error}")
+else:
+    errors.append("ChromeSpotifyGlass.plist is missing.")
+
+control = read("theos/control")
+control_fields = {}
+for line in control.splitlines():
+    if ": " in line:
+        key, value = line.split(": ", 1)
+        control_fields[key] = value
+if control_fields.get("Package") != "com.kings9vippro.chromespotifyglass":
+    errors.append("Theos Debian package identifier is missing or incorrect.")
+if control_fields.get("Architecture") != "iphoneos-arm64":
+    errors.append("Theos Debian package architecture must be iphoneos-arm64.")
+if "mobilesubstrate" not in control_fields.get("Depends", ""):
+    errors.append("Theos Debian package must declare its MobileSubstrate dependency.")
+
 styler = read("theos/ChromeTabBarStyler.m")
 if "Chrome.Winter.SelectionSlide" not in styler:
     errors.append("Selected winter capsule animation is missing.")
@@ -114,4 +142,4 @@ if errors:
     sys.exit(1)
 
 print("Chrome static repository checks passed.")
-print("Verified Theos/CMake source registration, portable package exclusions, arm64/arm64e rootless settings, identity, navigation, capsule and core audio regression coverage.")
+print("Verified Theos/CMake source registration, portable package exclusions, rootless arm64/arm64e settings, package/filter identity, navigation, capsule and core audio regression coverage.")
