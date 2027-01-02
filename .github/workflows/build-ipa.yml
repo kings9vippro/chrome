@@ -7,6 +7,14 @@ on:
         description: "Direct HTTPS link to your own decrypted Spotify IPA"
         required: true
         type: string
+      upload_method:
+        description: "Where to return the built IPA"
+        default: both
+        type: choice
+        options:
+          - artifacts
+          - filebin
+          - both
 
 permissions:
   contents: read
@@ -82,8 +90,23 @@ jobs:
 
       - name: Upload IPA artifact
         uses: actions/upload-artifact@v4
+        if: inputs.upload_method != 'filebin'
         with:
           name: Chrome-Spotify-Mod-IPA
           path: ${{ runner.temp }}/chrome-output/Chrome-Spotify-Mod.ipa
           if-no-files-found: error
           retention-days: 7
+
+      - name: Upload IPA to filebin.net
+        if: inputs.upload_method != 'artifacts'
+        env:
+          IPA_PATH: ${{ runner.temp }}/chrome-output/Chrome-Spotify-Mod.ipa
+        run: |
+          BIN="chrome-${{ github.run_id }}"
+          echo "### Direct IPA download" >> "$GITHUB_STEP_SUMMARY"
+          curl --fail --silent --show-error -X POST \
+            -H "Content-Type: application/octet-stream" \
+            --data-binary "@$IPA_PATH" \
+            "https://filebin.net/$BIN/Chrome-Spotify-Mod.ipa" >/dev/null
+          echo "- https://filebin.net/$BIN/Chrome-Spotify-Mod.ipa" >> "$GITHUB_STEP_SUMMARY"
+          echo "- filebin deletes inactive bins after a few days; download promptly." >> "$GITHUB_STEP_SUMMARY"
