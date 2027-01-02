@@ -12,16 +12,17 @@ HELPER = ROOT / "scripts" / "prepare-ipa-filter.py"
 
 
 class PrepareIPAFiltersTests(unittest.TestCase):
-    def make_ipa(self, root: Path, *, bundle: str, display_name: str) -> Path:
+    def make_ipa(self, root: Path, *, bundle: str, display_name: str,
+                 executable: str = "Spotify") -> Path:
         ipa = root / "input.ipa"
         info = {
             "CFBundleIdentifier": bundle,
             "CFBundleDisplayName": display_name,
-            "CFBundleExecutable": "Spotify",
+            "CFBundleExecutable": executable,
         }
         with zipfile.ZipFile(ipa, "w", compression=zipfile.ZIP_DEFLATED) as archive:
             archive.writestr("Payload/Spotify.app/Info.plist", plistlib.dumps(info))
-            archive.writestr("Payload/Spotify.app/Spotify", b"fake executable")
+            archive.writestr(f"Payload/Spotify.app/{executable}", b"fake executable")
         return ipa
 
     def make_filter(self, root: Path) -> Path:
@@ -50,7 +51,7 @@ class PrepareIPAFiltersTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             ipa = self.make_ipa(
-                root, bundle="com.example.other", display_name="Other App"
+                root, bundle="com.example.other", display_name="Other App", executable="OtherApp"
             )
             filter_path = self.make_filter(root)
             result = subprocess.run(
