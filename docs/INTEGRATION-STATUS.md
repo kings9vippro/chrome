@@ -5,10 +5,10 @@ Updated: 2027-01-02
 ## Verified in source and CI
 
 - The repository contains a rootless Theos tweak target under `theos/`, filtered to Spotify bundle ID `com.spotify.client`.
-- Content-area left/right tab swipes avoid touches inside the tab bar and horizontally scrollable scroll views.
+- Content-area left/right tab swipes are attached to the host controller's view; touches inside the tab bar and horizontally scrollable scroll views are excluded by the gesture delegate.
 - The winter selected-tab capsule has one spring-position animator; the redundant UIKit image-view animation was removed.
-- Core CI passed on commit `13ea5e1cd966575a99cafd96f7ac37d853ef422bfe77cd18a1b895cd1964c342` in [run 53162518632](https://github.com/kings9vippro/chrome/actions/runs/53162518632): static repository validation, CMake configure/build/CTest, Swift ChromeCore package build and C++ package tests.
-- A rootless Theos arm64/arm64e package build passed on preceding source commit `ee074f2b4928c29e3d460ce56db4b00934d0869378ae93a07324c67d1a3dcfee` in [run 53156368423](https://github.com/kings9vippro/chrome/actions/runs/53156368423). A fresh Theos run for the latest test-only commit is triggered by the workflow update that includes test paths.
+- Core CI passed on current main commit `840ad2f0f28cc9b087ca9a09b80a7680c6a5a711c114b17bfe02f60836d27638` in [run 53229147494](https://github.com/kings9vippro/chrome/actions/runs/53229147494): static repository validation, CMake configure/build/CTest, Swift ChromeCore package build and C++ package tests.
+- Theos rootless arm64/arm64e package build passed on the same commit in [run 53229147468](https://github.com/kings9vippro/chrome/actions/runs/53229147468). The `ChromeSpotifyGlass-rootless-deb` artifact was uploaded (62,258 bytes; seven-day retention).
 - Package metadata and tweak startup identity credit `Anh Khôi` as developer.
 - Theos configuration targets `arm64` and `arm64e`, iOS 16.1+, with `-O2` for Objective-C/Logos and C++.
 - Chrome-owned UIKit components are under `Sources/ChromeGlass/`.
@@ -20,8 +20,8 @@ Updated: 2027-01-02
 
 ## Not yet verified / release blockers
 
-- The GitHub Actions IPA workflow has not been run with an input IPA URL; there is no verified customer-ready IPA artifact.
-- Spotify 9.2.8 runtime classes, selectors and tab hierarchy have not been validated on-device.
+- The GitHub Actions IPA workflow has not been run with a validated direct IPA URL; there is no verified customer-ready IPA artifact.
+- Spotify 9.2.8 runtime classes, selectors and tab hierarchy have not been validated on-device. The target bundle identifier in the supplied IPA records must be reconciled with the tweak filter before injection.
 - The exact Vitrine playlist source dependency closure has not been integrated into the current Theos target.
 - Pixie NativeDownloads is not integrated: its 363-file source tree includes protected offline-cache/key extraction, AES media decoding and entitlement/offline-flag hooks. See `docs/RIPCHROMA-FULL-AUDIT.md` for the boundary and complete available RipChroma inventory.
 - No replacement Download Center or custom downloader is claimed; Spotify's native download flow remains the supported offline path.
