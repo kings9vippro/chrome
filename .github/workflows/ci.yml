@@ -24,6 +24,8 @@ jobs:
         run: test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
       - name: Static repository validation
         run: python3 scripts/validate-repo.py
+      - name: Validate build shell syntax
+        run: bash -n scripts/build-ipa.sh
       - name: Configure
         run: cmake -S . -B build -DBUILD_TESTING=ON
       - name: Build
