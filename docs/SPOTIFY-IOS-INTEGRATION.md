@@ -1,39 +1,42 @@
 # Spotify iOS integration plan
 
-## Verified target
+## Verified target and unresolved IPA identity
 
-The inspected RipChroma IPA contains Spotify 9.2.8 (build 920802985), bundle identifier `com.spotify.client`, and a minimum iOS version of 16.1. The Theos target is scoped to that bundle identifier and uses an iOS 16.1 deployment target so it can run on iOS 18 without relying on iOS 26-only APIs.
+The Theos filter in `theos/ChromeSpotifyGlass.plist` targets bundle identifier `com.spotify.client`, and the Makefile sets an iOS 16.1 deployment target. The repository's IPA audit notes are inconsistent: `docs/COMPATIBILITY-9.2.8.md` records bundle identifier `com.john.george1`, while earlier integration notes record `com.spotify.client`. Do not assume these refer to the same IPA. Before injecting, inspect the exact input IPA's `Info.plist` and confirm the bundle identifier matches the tweak filter. Do not silently rewrite the filter to accommodate an unverified binary.
 
 ## Navigation approach
 
-`theos/Tweak.xm` hooks the public UIKit `UITabBarController` lifecycle. When the host exposes exactly four tab items, it assigns the requested Vietnamese labels and SF Symbols in order: Trang chủ (`house`), Tìm kiếm (`magnifyingglass`), Thư viện (`books.vertical`), Tạo (`plus.square`). It adds left/right swipe recognizers to the tab bar only, so the swipe area is deliberately limited to the navigation pill rather than the entire content view. `ChromeTabBarStyler` applies system material blur, adaptive light/dark colors, snow particles, a floating pill silhouette, selected-item capsule and icon feedback. Item images are configured once per item to avoid repeated layout churn. The existing four view controllers are preserved: **the fourth item's title/icon are relabelled, but its underlying screen is not yet replaced by a Chrome Create/Design hub**. If Spotify's current screen is not backed by `UITabBarController`, this hook will not create a new tab bar; a target-specific adapter must be based on verified runtime class/layout evidence before adding one.
+`theos/Tweak.xm` hooks the public UIKit `UITabBarController` lifecycle. When the host exposes exactly four tab items, it assigns Vietnamese labels to those existing items: Trang chủ, Tìm kiếm, Thư viện and Tạo. It preserves the existing four view controllers and their navigation stacks; the fourth item's title/icon are relabelled, but its underlying screen is not replaced by a Chrome Create/Design hub.
 
-This is a Telegram-inspired visual treatment, not copied Telegram source or assets. It follows Apple's tab-bar guidance: top-level navigation, visible labels, familiar SF Symbol-compatible items and no repurposed tab for transient actions.
+The tweak attaches left/right swipe recognizers to the controller's content view. Its gesture delegate rejects touches originating inside the tab bar and horizontally scrollable scroll views. Therefore the intended swipe area is the content area, not the navigation pill. The tab bar itself is repositioned and styled as a floating glass surface, with custom vector glyphs and selected-state feedback.
+
+This hook only runs when the host actually uses a `UITabBarController` with exactly four items. Spotify 9.2.8's runtime class hierarchy and tab layout have not yet been verified on-device. If Spotify uses a different navigation controller, this implementation will not create or adapt that navigation surface automatically; a target-specific adapter requires runtime evidence first.
 
 ## Build the tweak
 
-Install Theos and an iOS SDK/toolchain, then:
+The latest verified main commit `840ad2f0f28cc9b087ca9a09b80a7680c6a5a711c114b17bfe02f60836d27638` passed:
+- Core CMake configure/build/CTest and Swift ChromeCore package/C++ tests in [GitHub Actions run 53229147494](https://github.com/kings9vippro/chrome/actions/runs/53229147494).
+- Theos rootless arm64/arm64e package build in [GitHub Actions run 53229147468](https://github.com/kings9vippro/chrome/actions/runs/53229147468).
 
-```sh
-cd theos
-make clean package
-```
-
-The Makefile targets arm64 and arm64e, rootless packaging, and iOS 16.1+. The output is a Theos tweak package/dylib, not a signed IPA. A successful compile still needs runtime validation on Spotify 9.2.8 and iOS 18.
+The uploaded artifact is a Debian tweak package (`.deb`), not an IPA. A successful compile still needs runtime validation on the exact Spotify IPA and supported iOS/device matrix.
 
 ## Injecting into an IPA
 
-Do not distribute or reuse the inspected Spotify binary, vendor credentials, certificates, provisioning profiles or private entitlements. To make a personal test IPA, use a legally obtained Spotify IPA and your own signing identity. Injection requires adding the built dylib to the app's Frameworks directory, adding a load command for the dylib to the app executable with a compatible injection tool, embedding the filter/configuration as appropriate for the chosen loader, and re-signing the complete app bundle and nested code with a valid provisioning profile. The final bundle identifier, entitlements and URL schemes must remain consistent with the signed profile. This repository does not yet automate that signing/injection pipeline.
+The manual workflow `.github/workflows/build-ipa.yml` requires a direct HTTPS URL to a decrypted Spotify IPA. It validates that the archive contains one `Payload/*.app` and that its bundle identifier is `com.spotify.client`, then builds and injects the tweak using the repository script. A Gofile landing-page URL is not necessarily a direct IPA URL and may not satisfy this input.
+
+Do not distribute or reuse another person's Spotify binary, credentials, certificates, provisioning profiles or private entitlements. For a personal test build, use a legally obtained IPA and the owner's own signing identity. Verify the final bundle identifier, entitlements, URL schemes and nested code signatures. The workflow has not yet produced a verified IPA artifact.
 
 ## Spotify sign-in and Apple ID
 
-Spotify authentication is not the same thing as Sign in with Apple for a third-party app. Spotify's supported mobile OAuth flow is Authorization Code with PKCE: create a fresh verifier and state, open Spotify's `/authorize` page, validate the redirect/state, exchange the code at `/api/token`, and securely store/refresh tokens. A Spotify user who has linked Apple as a login method should complete that choice on Spotify's official login surface. Do not request an Apple ID credential and try to exchange it for a Spotify session, scrape Spotify cookies, copy tokens from another process, or hardcode account credentials.
+Spotify authentication is owned by Spotify. A user who has linked Apple as a Spotify login method should complete that choice on Spotify's official login surface. Do not request Apple ID credentials and exchange them for a Spotify session, scrape Spotify cookies, copy tokens from another process, or hardcode account credentials.
 
 For a separate Chrome-owned account, Sign in with Apple uses AuthenticationServices and requires the developer's own Apple Developer capability, bundle ID, team and provisioning profile. It does not authenticate a user into Spotify by itself.
 
 ## Known gaps before calling this complete
 
-- Confirm whether Spotify 9.2.8 actually presents its primary navigation using `UITabBarController` on iOS 18. If not, inspect the view hierarchy and implement a narrow adapter only after confirming public/available integration points.
+- Reconcile the supplied IPA's actual bundle identifier with the Theos filter before attempting injection.
+- Confirm whether Spotify 9.2.8 actually presents primary navigation using `UITabBarController` on the target iOS version.
 - Test safe-area layout, mini-player overlap, rotation, Dynamic Type, VoiceOver, Reduce Transparency, light/dark appearance and background/foreground transitions.
-- Verify Theos build and package output with a real installed toolchain. No build result is claimed by this source commit.
-- Build a reproducible IPA injection and re-sign pipeline using the owner's own IPA and signing assets, kept outside Git.
+- Verify injection, signing, installation and launch with an authorized IPA and signing identity.
+- Test login, playback, playlist add, accessibility, performance and crash behavior on the supported device/OS matrix.
+- AutoMix planning and audio processing helpers are not yet verified as connected to Spotify's live playback/audio callbacks.
