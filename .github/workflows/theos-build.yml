@@ -6,6 +6,7 @@ on:
     paths:
       - "theos/**"
       - "Sources/**"
+      - "Tests/**"
       - "vendor/audio-dsp/**"
       - "scripts/validate-repo.py"
       - ".github/workflows/theos-build.yml"
@@ -13,8 +14,9 @@ on:
     paths:
       - "theos/**"
       - "Sources/**"
-      - "scripts/validate-repo.py"
+      - "Tests/**"
       - "vendor/audio-dsp/**"
+      - "scripts/validate-repo.py"
       - ".github/workflows/theos-build.yml"
   workflow_dispatch:
 
