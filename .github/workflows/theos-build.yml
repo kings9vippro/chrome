@@ -9,6 +9,7 @@ on:
       - "Tests/**"
       - "vendor/audio-dsp/**"
       - "scripts/validate-repo.py"
+      - "scripts/build-ipa.sh"
       - ".github/workflows/theos-build.yml"
   pull_request:
     paths:
@@ -34,7 +35,7 @@ jobs:
       - name: Checkout Chrome
         uses: actions/checkout@v4
         with:
-          ref: main
+          ref: ${{ github.sha }}
         env:
           GIT_CONFIG_COUNT: 1
           GIT_CONFIG_KEY_0: init.defaultObjectFormat
