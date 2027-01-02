@@ -188,14 +188,20 @@ static void ChromeInstallTabSwipe(UITabBarController *controller) {
 
     UIEdgeInsets safeInsets = host.safeAreaInsets;
     CGFloat horizontalInset = 14.0;
+    CGFloat maximumBarWidth = 560.0;
+    CGFloat availableWidth = MAX(0.0, CGRectGetWidth(host.bounds) - horizontalInset * 2.0);
+    CGFloat barWidth = MIN(maximumBarWidth, availableWidth);
+    CGFloat barX = (CGRectGetWidth(host.bounds) - barWidth) * 0.5;
     CGFloat barHeight = 72.0;
     CGFloat bottomGap = 8.0;
     CGFloat bottomSafeArea = MAX(safeInsets.bottom, 16.0);
 
+    // Keep the pill edge-inset on iPhone, but constrain it to a centered
+    // compact surface on iPad and wide split-view layouts.
     CGRect targetFrame = CGRectMake(
-        horizontalInset,
+        barX,
         CGRectGetHeight(host.bounds) - bottomSafeArea - barHeight - bottomGap,
-        MAX(0.0, CGRectGetWidth(host.bounds) - horizontalInset * 2.0),
+        barWidth,
         barHeight
     );
 
