@@ -13,7 +13,7 @@ The previous neon-gradient outline is rejected and removed. The navigation now f
 
 ## Native implementation
 
-- `theos/Tweak.xm` positions the native tab bar as a floating pill: 14 pt horizontal inset, 72 pt height, and an 8 pt gap above the bottom safe area (with a minimum inset for devices where safe-area values are not yet available).
+- `theos/Tweak.xm` positions the native tab bar as a floating pill: 14 pt minimum horizontal inset on compact screens, a 560 pt maximum width centered on iPad / wide split-view layouts, 72 pt height, and an 8 pt gap above the bottom safe area (with a 16 pt minimum safe-area inset).
 - `theos/ChromeTabBarStyler.m` applies continuous capsule cornering, a separate soft shadow layer, a selected-item capsule, and spring-driven selection transitions while preserving the original tab item selection.
 
 
