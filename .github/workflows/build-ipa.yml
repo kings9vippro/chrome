@@ -78,8 +78,14 @@ jobs:
               if len(apps) != 1:
                   raise SystemExit(f"Expected one Spotify app, found {len(apps)}")
               info = plistlib.loads(archive.read(apps[0]))
-              if info.get("CFBundleIdentifier") != "com.spotify.client":
-                  raise SystemExit("The supplied IPA is not the Spotify iOS app")
+              bundle = info.get("CFBundleIdentifier")
+              executable = info.get("CFBundleExecutable")
+              names = " ".join(str(info.get(key, "")) for key in
+                               ("CFBundleDisplayName", "CFBundleName", "CFBundleExecutable"))
+              if not bundle or not executable:
+                  raise SystemExit("The supplied app is missing its bundle ID or executable")
+              if "spotify" not in names.lower() and not bundle.lower().startswith("com.spotify."):
+                  raise SystemExit(f"The supplied IPA does not identify as Spotify: {bundle!r} / {names!r}")
           PY
 
       - name: Build and inject Chrome
