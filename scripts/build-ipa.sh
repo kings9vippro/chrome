@@ -27,47 +27,7 @@ restore_filter() {
 }
 trap restore_filter EXIT
 
-BUNDLE_ID="$(python3 - "$IPA" "$FILTER_PLIST" <<'PY'
-import plistlib
-import sys
-import zipfile
-
-ipa_path, filter_path = sys.argv[1:3]
-try:
-    with zipfile.ZipFile(ipa_path) as archive:
-        apps = sorted({
-            name.split("/")[1]
-            for name in archive.namelist()
-            if name.startswith("Payload/") and name.count("/") >= 2
-            and name.split("/")[1].endswith(".app")
-        })
-        if len(apps) != 1:
-            raise SystemExit(f"Expected exactly one Payload/*.app, found {len(apps)}")
-        app = apps[0]
-        info_path = f"Payload/{app}/Info.plist"
-        info = plistlib.loads(archive.read(info_path))
-        bundle = info.get("CFBundleIdentifier")
-        executable = info.get("CFBundleExecutable")
-        if not isinstance(bundle, str) or not bundle.strip():
-            raise SystemExit("Spotify bundle identifier is missing")
-        if not executable or f"Payload/{app}/{executable}" not in archive.namelist():
-            raise SystemExit("Spotify executable is missing from the IPA")
-        names = " ".join(str(info.get(key, "")) for key in
-                         ("CFBundleDisplayName", "CFBundleName", "CFBundleExecutable"))
-        if "spotify" not in names.lower() and not bundle.lower().startswith("com.spotify."):
-            raise SystemExit(
-                f"The supplied app does not identify as Spotify (bundle {bundle!r}, name {names!r})"
-            )
-        with open(filter_path, "rb") as stream:
-            filter_plist = plistlib.load(stream)
-        filter_plist.setdefault("Filter", {})["Bundles"] = [bundle]
-        with open(filter_path, "wb") as stream:
-            plistlib.dump(filter_plist, stream, sort_keys=True)
-        print(bundle)
-except (OSError, zipfile.BadZipFile, KeyError, plistlib.InvalidFileException) as error:
-    raise SystemExit(f"Invalid IPA: {error}")
-PY
-)"
+BUNDLE_ID="$(python3 "$ROOT/scripts/prepare-ipa-filter.py" "$IPA" "$FILTER_PLIST")"
 
 mkdir -p "$(dirname "$OUTPUT")"
 echo "==> Spotify bundle: $BUNDLE_ID"
