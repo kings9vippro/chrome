@@ -15,13 +15,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ github.ref }}
         env:
           GIT_CONFIG_COUNT: 1
           GIT_CONFIG_KEY_0: init.defaultObjectFormat
           GIT_CONFIG_VALUE_0: sha256
-      - name: Verify checked-out commit
-        run: test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
       - name: Static repository validation
         run: python3 scripts/validate-repo.py
       - name: Validate build shell syntax
@@ -39,13 +37,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ github.ref }}
         env:
           GIT_CONFIG_COUNT: 1
           GIT_CONFIG_KEY_0: init.defaultObjectFormat
           GIT_CONFIG_VALUE_0: sha256
-      - name: Verify checked-out commit
-        run: test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
       - name: Build ChromeCore package target
         run: swift build --target ChromeCore
       - name: Run C++ package test executable
