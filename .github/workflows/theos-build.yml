@@ -10,6 +10,8 @@ on:
       - "vendor/audio-dsp/**"
       - "scripts/validate-repo.py"
       - "scripts/build-ipa.sh"
+      - "scripts/prepare-ipa-filter.py"
+      - "Tests/IPAWorkflowTests/**"
       - ".github/workflows/theos-build.yml"
   pull_request:
     paths:
